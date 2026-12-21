@@ -11,7 +11,7 @@ import { createMockClaude, createMockPerplexity } from '../src/engines/mock.mjs'
 const catalog = loadSkillCatalog();
 
 test('all Deck V4 skills and the DidiDecks additions are present and well-formed', () => {
-  assert.equal(Object.keys(catalog).length, 24);
+  assert.equal(Object.keys(catalog).length, 25);
   for (const skill of Object.values(catalog)) {
     assert.ok(skill.description, `${skill.name} has no description`);
     assert.ok(skill.phases.length, `${skill.name} has no phases`);
