@@ -4,7 +4,7 @@ lede: "The deck → variant → slot spine — `src/data/{decks,slides}.ts` read
 date_authored_initial_draft: 2026-06-07
 date_last_updated: 2026-06-07
 at_semantic_version: 0.0.1.0
-status: As-observed-from-filesystem
+status: Reference
 applies_to:
   - client-sites/calmstorm-decks
   - client-sites/chroma-decks
@@ -18,6 +18,9 @@ publish: false
 site_uuid: b56dd8de-0a27-410d-bc7c-09e2f4143023
 hex_code: iqt5qh
 date_authored_current_draft: 2026-06-07
+authors:
+  - Michael Staton
+type: Models
 ---
 
 # Deck / Variant / Slot · Data Model

@@ -8,7 +8,8 @@ date_first_published:
 date_last_updated: 2026-05-11
 at_semantic_version: 0.1.2.0
 status: Draft
-augmented_with: Claude Code (Opus 4.7)
+augmented_with:
+  - Claude Code (Opus 4.7)
 category: Specification
 tags:
   - Slide-Decks
@@ -25,6 +26,7 @@ date_modified: 2026-05-11
 publish: false
 site_uuid: 209a4765-7805-4890-a49e-468b8c87d6b9
 hex_code: vdzymm
+type: Specs
 ---
 
 # Dididecks-AI: Slide Decks as Code

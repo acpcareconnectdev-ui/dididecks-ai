@@ -11,12 +11,12 @@ date_modified: 2026-06-05
 at_semantic_version: 0.0.0.1
 status: Draft
 category: Specification
-augmented_with: Claude Code on Claude Opus 4.7 (1M context)
+augmented_with:
+  - Claude Code on Claude Opus 4.7 (1M context)
 authors:
   - Michael Staton
 tags:
   - Cloud-Workspace
-  - Dididecks-AI
   - Multi-Tenant
   - Privacy-Model
   - Threat-Model
@@ -31,6 +31,7 @@ tags:
 publish: false
 site_uuid: ee1531b7-edf4-4281-a349-a62d4d8d2e51
 hex_code: z2zvjz
+type: Specs
 ---
 
 # Cloud Workspace for Dididecks

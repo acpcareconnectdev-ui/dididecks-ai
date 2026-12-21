@@ -6,10 +6,6 @@
 	path = client-sites/reach-edu-hub
 	url = https://github.com/lossless-group/reach-edu-hub.git
 	branch = main
-[submodule "client-sites/chroma-decks"]
-	path = client-sites/chroma-decks
-	url = git@github.com:lossless-group/chroma-decks.git
-	branch = development
 [submodule "client-sites/humain-vc-decks"]
 	path = client-sites/humain-vc-decks
 	url = https://github.com/lossless-group/humain-vc-decks.git
@@ -33,4 +29,8 @@
 [submodule "client-sites/lfg-hub"]
 	path = client-sites/lfg-hub
 	url = https://github.com/lossless-group/lfg-hub.git
+	branch = development
+[submodule "packages/dididecks-player"]
+	path = packages/dididecks-player
+	url = https://github.com/lossless-group/dididecks-player.git
 	branch = development

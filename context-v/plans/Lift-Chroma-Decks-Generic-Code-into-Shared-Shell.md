@@ -7,14 +7,14 @@ date_authored_final_draft:
 date_first_published: 2026-06-06
 date_last_updated: 2026-06-06
 at_semantic_version: 0.0.2.0
-status: Mostly-Shipped   # Phases 1, 2, 3, 5 shipped 2026-06-06; Phase 4 (deck-overview) held — see Phase 4 deferral note below
-augmented_with: Claude Code (Opus 4.7, 1M context)
+status: Partially-Shipped   # Phases 1, 2, 3, 5 shipped 2026-06-06; Phase 4 (deck-overview) held — see Phase 4 deferral note below
+augmented_with:
+  - Claude Code (Opus 4.7, 1M context)
 category: Plan
 tags:
   - Dididecks-Shell
   - Shell-Promotion
   - Chroma-Decks-Migration
-  - Humain-VC-Decks
   - PageAsDeckWrapper
   - SlideShell
   - ModeToggle
@@ -37,6 +37,7 @@ date_modified: 2026-06-07
 publish: false
 site_uuid: eb069ccc-cce8-413b-9d88-37ccc286004e
 hex_code: t6d2t4
+type: Plans
 ---
 
 # Lift chroma-decks' generic code into the shared shell

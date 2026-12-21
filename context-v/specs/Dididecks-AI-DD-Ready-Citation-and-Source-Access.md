@@ -8,7 +8,8 @@ date_first_published:
 date_last_updated: 2026-05-11
 at_semantic_version: 0.0.0.1
 status: Draft
-augmented_with: Claude Code (Opus 4.7)
+augmented_with:
+  - Claude Code (Opus 4.7)
 category: Specification
 tags:
   - Citations
@@ -26,6 +27,7 @@ date_modified: 2026-05-11
 publish: false
 site_uuid: c55d73ed-5109-4625-a19c-f778a132ec2e
 hex_code: 3ry85y
+type: Specs
 ---
 
 # Dididecks-AI: DD-Ready Citation and Source-Access System

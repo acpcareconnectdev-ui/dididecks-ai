@@ -8,7 +8,8 @@ date_first_published:
 date_last_updated: 2026-05-17
 at_semantic_version: 0.0.1.0
 status: Active
-augmented_with: Claude Code (Opus 4.7, 1M context)
+augmented_with:
+  - Claude Code (Opus 4.7, 1M context)
 category: Spec
 tags:
   - Shared-Auth
@@ -25,6 +26,7 @@ parent_exploration: "[[../../../context-v/explorations/Shared-Auth-for-Applied-A
 publish: false
 site_uuid: 8eebe9f0-1dbb-4c92-ac16-6b7814fb0f8e
 hex_code: xjxmxe
+type: Specs
 ---
 
 # Calmstorm Auth — Inventory and Future-Package Map

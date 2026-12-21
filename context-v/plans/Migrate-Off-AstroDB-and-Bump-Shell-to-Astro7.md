@@ -4,7 +4,8 @@ date_created: 2026-08-02
 date_modified: 2026-08-02
 authors:
   - Michael Staton
-augmented_with: Claude Opus 4.8 on Claude Code
+augmented_with:
+  - Claude Opus 4.8 on Claude Code
 semantic_version: 0.0.0.1
 status: Draft
 lede: "@astrojs/db is deprecated and the shell pins everyone to Astro 6. Move the client-site auth layer to direct @libsql/client (Turso) and republish the shell for Astro 7 — starting with eventcut-ai as the pilot."
@@ -20,6 +21,7 @@ site_uuid: 15c4223e-3abd-473d-8eab-286f9f32cd4c
 hex_code: 2ej85x
 date_authored_initial_draft: 2026-08-02
 date_authored_current_draft: 2026-08-02
+type: Plans
 ---
 
 ## Why Care?

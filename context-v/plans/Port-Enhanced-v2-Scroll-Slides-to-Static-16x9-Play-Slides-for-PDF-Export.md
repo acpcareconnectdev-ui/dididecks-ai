@@ -8,7 +8,8 @@ date_first_published: 2026-05-12
 date_last_updated: 2026-05-16
 at_semantic_version: 0.0.1.0
 status: Shipped
-augmented_with: Claude Code (Opus 4.7, 1M context)
+augmented_with:
+  - Claude Code (Opus 4.7, 1M context)
 category: Plan
 tags:
   - Deck-Iteration-Workflow
@@ -16,7 +17,6 @@ tags:
   - Non-Destructive-Port
   - Static-16x9
   - PDF-Export
-  - Chroma-Decks
   - Enhanced-v2
   - Ship-Tonight
   - Founder-Ready
@@ -27,6 +27,7 @@ date_modified: 2026-05-12
 publish: false
 site_uuid: d8d53a17-26e8-4b24-835f-d2b174467d86
 hex_code: ztzej8
+type: Plans
 ---
 
 # Port Enhanced-v2 Scroll Slides to Static 16:9 Play Slides for PDF Export

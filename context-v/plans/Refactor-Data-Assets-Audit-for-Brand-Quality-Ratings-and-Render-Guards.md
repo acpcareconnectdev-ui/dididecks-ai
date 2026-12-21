@@ -6,7 +6,8 @@ date_authored_current_draft: 2026-05-17
 date_last_updated: 2026-05-17
 at_semantic_version: 0.0.1.0
 status: Draft
-augmented_with: Claude Code (Opus 4.7, 1M context)
+augmented_with:
+  - Claude Code (Opus 4.7, 1M context)
 category: Plan
 tags:
   - Data-Assets-Audit
@@ -23,6 +24,7 @@ date_modified: 2026-05-17
 publish: false
 site_uuid: 5bb21d12-037b-4335-bfe1-ec78686a264f
 hex_code: lm10sl
+type: Plans
 ---
 
 # Refactor data-assets audit for per-asset quality ratings, brand-asset disambiguation, and deck-render guards

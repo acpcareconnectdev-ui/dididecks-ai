@@ -6,9 +6,10 @@ date_authored_current_draft: 2026-05-16
 date_last_updated: 2026-05-16
 date_first_published: 2026-05-16
 at_semantic_version: 0.0.1.0
-status: Active
+status: Reference
 supersedes: "[[Plans-Inventory-and-Phase-A-Outcome]]"
-augmented_with: Claude Code (Opus 4.7, 1M context)
+augmented_with:
+  - Claude Code (Opus 4.7, 1M context)
 category: Exploration
 tags:
   - Plans-Inventory
@@ -25,6 +26,7 @@ date_modified: 2026-05-16
 publish: false
 site_uuid: 933eb4f2-2cd2-4e64-9018-adee1572c4d3
 hex_code: edbmwn
+type: Explorations
 ---
 
 # Plans Inventory 2026-05-16

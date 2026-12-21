@@ -8,7 +8,8 @@ date_first_published:
 date_last_updated: 2026-05-17
 at_semantic_version: 0.0.1.0
 status: Draft
-augmented_with: Claude Code (Opus 4.7, 1M context)
+augmented_with:
+  - Claude Code (Opus 4.7, 1M context)
 category: Plan
 tags:
   - Dididecks-Shell
@@ -27,6 +28,7 @@ date_modified: 2026-05-17
 publish: false
 site_uuid: 8508f01f-08f3-4d04-b5a6-41c4c25c74ea
 hex_code: b0fxfn
+type: Plans
 ---
 
 # Redesign TOC as a Deck-Level Dual-Surface Review Matrix

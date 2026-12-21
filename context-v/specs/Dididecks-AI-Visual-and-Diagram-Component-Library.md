@@ -8,7 +8,8 @@ date_first_published:
 date_last_updated: 2026-05-11
 at_semantic_version: 0.0.0.1
 status: Draft
-augmented_with: Claude Code (Opus 4.7)
+augmented_with:
+  - Claude Code (Opus 4.7)
 category: Specification
 tags:
   - Visual-Library
@@ -26,6 +27,7 @@ date_modified: 2026-05-11
 publish: false
 site_uuid: 41853e76-7fb7-4b91-baf1-fada441559ea
 hex_code: whoy9w
+type: Specs
 ---
 
 # Dididecks-AI: Visual and Diagram Component Library

@@ -18,7 +18,8 @@ historical_correction_note: |
   same content. See `CLAUDE.md` "Naming is fuzzy here — Scroll-UI vs.
   Play-UI" and the memory note `feedback_scroll_vs_play_are_different_components`
   for the corrected model.
-augmented_with: Claude Code (Opus 4.7, 1M context)
+augmented_with:
+  - Claude Code (Opus 4.7, 1M context)
 category: Exploration
 tags:
   - Plans-Inventory
@@ -37,6 +38,7 @@ date_modified: 2026-05-12
 publish: false
 site_uuid: ec994dfc-eac8-49ad-9a62-626c93975f29
 hex_code: zneqf8
+type: Explorations
 ---
 
 # Plans Inventory and Phase A Outcome

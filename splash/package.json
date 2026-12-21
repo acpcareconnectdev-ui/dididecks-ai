@@ -5,13 +5,27 @@
   "private": true,
   "description": "GitHub Pages splash for the dididecks-ai pseudomonorepo",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "node scripts/sync-diagrams.mjs && astro dev",
+    "build": "node scripts/sync-diagrams.mjs && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "sync:diagrams": "node scripts/sync-diagrams.mjs"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.2",
-    "astro": "^6.4.4"
+    "@astrojs/sitemap": "^3.7.4",
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@lossless-group/lfm": "npm:@jsr/lossless-group__lfm@^0.6.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "^7.4.13",
+    "astro-pagefind": "^2.0.1",
+    "mdast-util-to-string": "^4.0.0",
+    "pagefind": "^1.5.2",
+    "satori": "^0.63.2",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4"
   }
 }

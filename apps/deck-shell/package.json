@@ -1,6 +1,6 @@
 {
   "name": "@lossless-group/dididecks-shell",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Astro integration that wraps a client-site deck workspace with shared chrome — TOC + slide-ranking UI in v0.1, lifted calmstorm primitives + /play runtime in later releases.",
   "type": "module",
   "main": "./src/index.ts",
@@ -20,12 +20,15 @@
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@lossless-group/dididecks-player": "workspace:*",
+    "esbuild": "^0.28.2"
+  },
   "peerDependencies": {
     "astro": "^7.0.0"
   },
   "devDependencies": {
     "astro": "^7.1.6",
-    "esbuild": "^0.28.0",
     "typescript": "^5.6.0"
   },
   "publishConfig": {

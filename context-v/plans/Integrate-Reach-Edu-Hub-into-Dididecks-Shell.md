@@ -7,12 +7,12 @@ date_authored_final_draft:
 date_first_published: 2026-06-29
 date_last_updated: 2026-06-29
 at_semantic_version: 0.0.2.0
-status: Phases-A-D-Shipped   # scroll-UI integration done + verified 2026-06-29; Phase E (new decks, shell iteration) ongoing
-augmented_with: Claude Code (Opus 4.8, 1M context)
+status: Partially-Shipped   # scroll-UI integration done + verified 2026-06-29; Phase E (new decks, shell iteration) ongoing
+augmented_with:
+  - Claude Code (Opus 4.8, 1M context)
 category: Plan
 tags:
   - Dididecks-Shell
-  - Reach-Edu-Hub
   - Client-Site-Onboarding
   - Scroll-UI
   - Shell-Integration
@@ -33,6 +33,7 @@ date_modified: 2026-06-29
 publish: false
 site_uuid: 2baf9267-4398-4fb1-be37-dff8f96e9c16
 hex_code: h97rq3
+type: Plans
 ---
 
 # Integrate reach-edu-hub into the shared shell

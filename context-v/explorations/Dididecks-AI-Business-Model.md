@@ -8,7 +8,8 @@ date_first_published:
 date_last_updated: 2026-05-11
 at_semantic_version: 0.0.0.1
 status: Draft
-augmented_with: Claude Code (Opus 4.7)
+augmented_with:
+  - Claude Code (Opus 4.7)
 category: Exploration
 tags:
   - Business-Model
@@ -16,7 +17,6 @@ tags:
   - Hosted-Services
   - Forward-Deployed-Engineering
   - Pricing
-  - Dididecks
 authors:
   - Michael Staton
 image_prompt: "A craftsman's tool wall in a workshop, where some tools are unlocked and free for any visitor to take, others are chained to brass placards reading 'service contract,' and a small table near the door has two coffee chairs labeled 'Forward Deployed.' Warm gaslight, sawdust, restrained palette."
@@ -25,6 +25,7 @@ date_modified: 2026-05-11
 publish: false
 site_uuid: 53aa0ab9-b6bf-4f5c-9b75-0d1bf887d4ee
 hex_code: wmah35
+type: Explorations
 ---
 
 # Dididecks-AI: Business Model Exploration

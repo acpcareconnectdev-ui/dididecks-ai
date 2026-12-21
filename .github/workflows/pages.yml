@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'splash/**'
+      - 'changelog/**'
+      - 'context-v/**'
+      - '.gitmodules'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -29,8 +32,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -40,7 +41,7 @@ jobs:
           cache-dependency-path: splash/pnpm-lock.yaml
 
       - name: Install dependencies
-        run: pnpm install --ignore-workspace --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Configure Pages
         id: pages
@@ -50,6 +51,12 @@ jobs:
 
       - name: Build
         run: pnpm build
+        env:
+          OPENPANEL_CLIENT_ID: ${{ vars.OPENPANEL_CLIENT_ID }}
+          # Public children's changelog/ and context-v/ are read from the
+          # GitHub API at build time (src/loaders/github.ts); the token only
+          # raises the rate limit.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

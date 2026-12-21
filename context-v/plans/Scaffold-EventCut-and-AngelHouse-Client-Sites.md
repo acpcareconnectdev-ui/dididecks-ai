@@ -4,7 +4,8 @@ date_created: 2026-08-02
 date_modified: 2026-08-02
 authors:
   - Michael Staton
-augmented_with: Claude Opus 4.8 on Claude Code
+augmented_with:
+  - Claude Opus 4.8 on Claude Code
 semantic_version: 0.0.0.1
 status: Implementing
 lede: "Two new gated deck client-sites — eventcut-ai (eventcut.ai) and angelhouse (angelhouse.life) — stood up via the proven per-client-repo ritual, cloning chroma-decks' wired auth + shell rather than the deferred shared-host idea."
@@ -20,6 +21,7 @@ site_uuid: 7299100c-8f0a-4ac8-8fdf-a76b84d9f851
 hex_code: v911wg
 date_authored_initial_draft: 2026-08-02
 date_authored_current_draft: 2026-08-02
+type: Plans
 ---
 
 ## Why Care?

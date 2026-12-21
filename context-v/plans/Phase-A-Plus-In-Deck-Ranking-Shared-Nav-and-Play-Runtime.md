@@ -15,7 +15,8 @@ post_ship_note: |
   and Play-UI are two coordinated implementations with different
   constraints, not two views of the same content. See CLAUDE.md
   "Naming is fuzzy here" for the corrected framing.
-augmented_with: Claude Code (Opus 4.7, 1M context)
+augmented_with:
+  - Claude Code (Opus 4.7, 1M context)
 category: Plan
 tags:
   - Dididecks-Shell
@@ -35,6 +36,7 @@ date_modified: 2026-05-12
 publish: false
 site_uuid: 174bb3c1-3a46-49b1-8a0f-7b447976b543
 hex_code: 4gglbm
+type: Plans
 ---
 
 # Phase A+ — In-Deck Ranking, Shared Nav Chrome, and a Working `/play` Runtime

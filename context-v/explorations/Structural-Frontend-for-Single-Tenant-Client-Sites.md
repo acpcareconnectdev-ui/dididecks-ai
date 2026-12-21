@@ -9,7 +9,8 @@ date_last_updated: 2026-08-04
 at_semantic_version: 0.0.0.1
 status: Draft
 category: Exploration
-augmented_with: Claude Code on Claude Opus 5 (1M context)
+augmented_with:
+  - Claude Code on Claude Opus 5 (1M context)
 authors:
   - Michael Staton
 tags:
@@ -29,6 +30,7 @@ date_modified: 2026-08-04
 publish: false
 site_uuid: 28b8cfa5-4823-452f-9808-553101cff974
 hex_code: yqa320
+type: Explorations
 ---
 
 # A Structural Frontend for Single-Tenant Client Sites
