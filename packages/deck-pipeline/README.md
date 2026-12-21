@@ -15,6 +15,38 @@ It brings together three bodies of work:
 - **DidiDecks** itself: the VC Evidence Rubric, the rubric-driven evaluator, and the
   `/remake-deck` design loop that turns content into designed, playable decks.
 
+## What came over from Deck V4 and MemoPop
+
+Deck V4 (Andrea's Instant Deck) was the workshop where these methods were built and tested.
+Everything below now runs here without V4's servers, database or code.
+
+| From | What it was there | Where it is here |
+|---|---|---|
+| Deck V4 `ai_vc/runtime.py` research planning stage | Reads the company before any search; plans bounded public research | Steps `01-understand-source`, `02-plan-research` |
+| Deck V4 `ai_vc/runtime.py` analysis stage | Investor synthesis: thesis, objections, missing proof | Step `06-write-investment-memo` |
+| Deck V4 `ai_vc/runtime.py` narrative stage | Restructures the deck for investors, evidence per slide | Step `07-outline-story` |
+| Deck V4 `ai_vc/runtime.py` investor copywriting stage | Assertive headlines, evidence-locked copy | Step `08-write-slide-copy` |
+| Deck V4 `instant_factual_review.py` | Checks every generated claim against the source | Step `09-review-claims` |
+| Deck V4 `final_moderation.py` | Good-faith final review: flag real discrepancies only | Skill `constructive-review` (used in step 09) |
+| Deck V4 `vc_enrichment.py` | VC narrative enrichment for analysis, narrative and design | Skills `vc-narrative-enrichment`, `whole-deck-design` |
+| Deck V4 `instant_deck/packets.py` design system | Whole-deck art direction | Skill `whole-deck-design` |
+| Deck V4 `ai_vc/skills/builtins/` (19 skills) | Reasoning methods, chosen per company by sector | `skills/`, chosen the same way by `src/skills.mjs` |
+| Deck V4 PR 58 skills | Market sizing, VC evidence rubric | `skills/market-sizing`, `skills/vc-evidence-rubric` |
+| Deck V4 research note on VC market sizing | How investors judge a market size, with sources | `methods/vc-market-sizing.md` |
+| Deck V4 prompt-package shared rules | Anti-hallucination, source facts, VC quality bar | `prompts/shared/` |
+| Deck V4 plan for an app-owned calculator | Buyers × price, computed by code | `src/market.mjs`, used by step 05 |
+| Deck V4 `rendering/data_charts.py` | Charts drawn from grounded tables | `charts/data_charts.py` (unchanged) + `charts/draw_charts.py` |
+| MemoPop `perplexity_section_researcher` | Research with a citation on every claim | Step `03-research-market` (Perplexity `sonar-pro`) |
+| MemoPop competitive researcher and evaluator | Competitors, with name disambiguation | Step `04-research-competitors` |
+| MemoPop `fact_verifier` and `fact_corrector` | Re-check claims on the live web, then fix them | Steps `10-verify-public-claims`, `11-apply-corrections` |
+| MemoPop halt before the writer | A person approves sources | `--pause-for-sources` |
+| DidiDecks VC Evidence Rubric and evaluator spec | Advisory scoring | Step `12-score-deck` |
+| Chat prompts (Michael's and Andrea's) | Lived only in chat history | Captured by a hook, promoted with `/promote-prompts` (see `captured/README.md`) |
+
+What did **not** come over: V4's servers, database, queue, cost accounting, HTML
+compiler and browser render checks. DidiDecks already has its own design and render path
+(`/remake-deck` and the shell), so the pipeline hands content to it instead.
+
 ## The method, in plain words
 
 The pipeline works like a small diligence team where each person has one job and hands a
@@ -67,7 +99,8 @@ prompts/          one file per step, 01-12, plus shared/ rules every step includ
 skills/           25 portable SKILL.md files: Deck V4's 19 skills, market sizing, the evidence
                   rubric, and V4's enrichment, design and review prompts (see skills/README.md)
 methods/          the research behind the methods (how VCs judge a market size)
-captured/         inbox for prompts typed into a chat that should become steps
+captured/         prompts typed while making decks: local raw log (gitignored) and reviewed ones
+scripts/          capture-prompt.mjs, the Claude Code hook that saves each prompt locally
 charts/           draw_charts.py: turns grounded tables in a designed deck into SVG charts (Deck V4's data_charts.py)
 src/              the runner (cli.mjs, run.mjs) and the Claude, Perplexity and mock engines
 test/             tests, offline

@@ -41,6 +41,17 @@ See [`context-v/agent-skills/README.md`](./context-v/agent-skills/README.md)
 for the full skill list, the discipline, and what's deliberately not
 included in the snapshot.
 
+## Investor pipeline (from Deck V4 and MemoPop)
+
+[`packages/deck-pipeline/`](./packages/deck-pipeline/) turns a founder's own material
+into researched, sourced, fact-checked deck content, then hands it to `/remake-deck` for
+design. Every step is a saved prompt file, so the product does the work instead of
+whoever is prompting. It brings over Deck V4's stage prompts, its 19 skills, market
+sizing, evidence rules and chart drawing, and MemoPop's Perplexity research and fact
+verification. What came from where:
+[`packages/deck-pipeline/README.md`](./packages/deck-pipeline/README.md#what-came-over-from-deck-v4-and-memopop).
+How to try it: [`packages/deck-pipeline/TRY-IT.md`](./packages/deck-pipeline/TRY-IT.md).
+
 ## Commands
 
 Type these into an agent chat opened at this repo's root. In Claude Code they
@@ -52,6 +63,7 @@ agent chats (Claude desktop, pi, Cursor, Codex), load the matching skill from
 |---|---|
 | `/research-deck <Company> <website> <source> [KEY=value …]` | Writes a VC-grade investor deck from the founder's own material (deck PDF, extraction or notes). It researches the market and competitors on the web, sizes the market the way investors accept, writes the investment memo, the story and the slide copy with a source on every claim, checks each claim against its evidence and again on the live web, and scores the result against the VC evidence rubric. The output is in `/remake-deck`'s input shape, so designers pick it up directly. Method: [`packages/deck-pipeline/README.md`](./packages/deck-pipeline/README.md). |
 | `/remake-deck <Company> <client-site> <source-deck> [KEY=value …]` | Turns a source deck (PDF, PPTX, or slide images) into 3 clean-room design variants that play in the Scroll-UI shell at `/scroll/<deck>/v1…v3/`. It extracts and audits the deck, designs each variant from the content only, refactors each into `Section__<Name>.astro` components, and verifies them in a real browser. Optional overrides: `N_VARIANTS`, `DECK_SLUG`, `CONTENT_POLICY`, `BRAND_POLICY`, `INCLUDE_FAITHFUL`. Runs for 30–60 minutes. |
+| `/promote-prompts [harvest]` | Turns the prompts people typed while making decks into pipeline prompts and skills. A Claude Code hook saves every prompt typed in this repo to `packages/deck-pipeline/captured/local/` (gitignored, stays on your machine; `DIDIDECKS_CAPTURE=off` turns it off). This command reviews them, keeps the ones that would improve another deck, strips client details, and updates the steps and skills for you to review. `harvest` first imports earlier Claude Code sessions. |
 | `/slide-target <deck> <variant> <slot>` | Loads everything about one slide and scopes the work to it. Skill only: [`slide-target`](./context-v/agent-skills/slide-target/SKILL.md). |
 
 Example:
