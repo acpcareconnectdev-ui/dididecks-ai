@@ -7,6 +7,7 @@ import { parseJsonLoose } from './json.mjs';
 import { SourceRegistry } from './sources.mjs';
 import { renderSlidesMarkdown } from './render.mjs';
 import { loadSkillCatalog, resolveSkillPlan, skillsForStep } from './skills.mjs';
+import { applyMarketInputs } from './market.mjs';
 
 export const STEP_ORDER = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
 const INTAKE_FILE = '00-intake.json';
@@ -226,7 +227,8 @@ const STEP_RUNNERS = {
   },
 
   async '05'(ctx, step) {
-    return [ctx.write(step.writes, await ctx.claude(step))];
+    const { markdown, data } = applyMarketInputs(await ctx.claude(step));
+    return [ctx.write('05-market-size.md', markdown), ctx.write('05-market-size.json', data)];
   },
 
   async '06'(ctx, step) {

@@ -15,7 +15,7 @@ const CLAUDE_OUTPUTS = {
       { id: 'Q2', purpose: 'pricing', question: 'What do clinic booking tools cost per year in the UK?', related_facts: [], why_it_matters: 'Price side of a bottom-up size.' },
     ],
   }),
-  '05': `# Market size: Mock Co\n\n## Figures\n| Figure | Method | Value | Geography | Year | Built from |\n|---|---|---|---|---|---|\n| D1 Bottom-up | buyers x price | £6m | UK | 2024 | R1 x R2 |\n\n## Working\n- 5,000 x £1,200 = £6m\n\n## What the market slide can say\n- 5,000 clinics [R1]\n\n## Gaps and objections\n- None`,
+  '05': `# Market size: Mock Co\n\n## Figures\n| Figure | Method | Value | Geography | Year | Built from |\n|---|---|---|---|---|---|\n| D1 Bottom-up | buyers x price | £6m | UK | 2024 | R1 x R2 |\n\n## Inputs\n- 5,000 clinics [R1] x £1,200 a year [R2]\n\n## What the market slide can say\n- 5,000 clinics [R1]\n\n## Gaps and objections\n- None\n\n\`\`\`market-inputs\n{"founder_claims":[{"id":"F9","value":100000000,"currency":"GBP"}],"published":[],"bottom_up":[{"label":"UK clinics x tool price","buyers":{"value":5000,"unit":"clinics","id":"R1","year":2024},"price":{"value":100,"currency":"GBP","per":"month","id":"R2"},"geography":"United Kingdom","year":2024}]}\n\`\`\``,
   '06': `# Investment memo: Mock Co\n\n## One-line thesis\nMock thesis [F2].\n\n## Missing proof (questions for the founder)\n- Revenue`,
   '07': JSON.stringify({
     thesis: 'Mock thesis',
