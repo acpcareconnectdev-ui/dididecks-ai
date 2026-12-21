@@ -7,12 +7,15 @@ import { runPipeline, slugify, STEP_ORDER } from './run.mjs';
 import { createClaude } from './engines/claude.mjs';
 import { createPerplexity } from './engines/perplexity.mjs';
 import { createMockClaude, createMockPerplexity } from './engines/mock.mjs';
+import { exportRun } from './export.mjs';
 
 const HELP = `deck-pipeline: research a company and write a VC-grade investor deck
 
 Usage:
   deck-pipeline run --company "Name" --website https://... --source deck.pdf [options]
   deck-pipeline run --run runs/<slug> [options]          (resume an existing run)
+  deck-pipeline export --run runs/<slug> --client-site client-sites/<name> [--slug <source-slug>]
+                                                         (hand the result to /remake-deck)
 
 Options:
   --company <name>        Company display name (first run)
@@ -54,11 +57,14 @@ async function main(argv) {
       force: { type: 'boolean', default: false },
       'pause-for-sources': { type: 'boolean', default: false },
       mock: { type: 'boolean', default: false },
+      'client-site': { type: 'string' },
+      slug: { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
 
   const command = positionals[0];
+  if (!values.help && command === 'export') return exportCommand(values);
   if (values.help || command !== 'run') {
     console.log(HELP);
     return values.help ? 0 : 1;
@@ -98,8 +104,24 @@ async function main(argv) {
   });
   if (!result.paused) {
     console.log(`\nDone. Read ${join(runDir, '11-deck-content-final.md')} and ${join(runDir, '12-scorecard.md')}.`);
-    console.log(`Design it: hand ${join(runDir, '11-slides.json')} to /remake-deck (see packages/deck-pipeline/README.md).`);
+    console.log(`Design it: deck-pipeline export --run ${runDir} --client-site client-sites/<name>`);
   }
+  return 0;
+}
+
+function exportCommand(values) {
+  if (!values.run || !values['client-site']) {
+    console.error('export needs --run <run folder> and --client-site <client-sites/name>.');
+    return 1;
+  }
+  const clientSite = resolve(values['client-site']);
+  const { sourceSlug, written } = exportRun({ runDir: resolve(values.run), clientSite, slug: values.slug });
+  console.log(`Copied into ${clientSite}:`);
+  for (const path of written) console.log(`  ${path}`);
+  console.log(`\nClient-site repos must be private: this content is committed there.`);
+  console.log(`Next, in Claude Code at the repo root:`);
+  console.log(`  /remake-deck "<Company>" ${values['client-site']} ${resolve(values.run, '11-slides.json')} SOURCE_SLUG=${sourceSlug}`);
+  console.log(`The remake plan sees the audited content and goes straight to design.`);
   return 0;
 }
 
@@ -107,7 +129,7 @@ main(process.argv.slice(2)).then(
   (code) => process.exit(code),
   (error) => {
     console.error(`\n✗ ${error.message}`);
-    console.error('Finished steps are kept. Fix the problem and run the same command again to continue.');
+    if (process.argv[2] === 'run') console.error('Finished steps are kept. Fix the problem and run the same command again to continue.');
     process.exit(1);
   },
 );

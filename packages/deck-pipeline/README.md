@@ -35,9 +35,9 @@ file to the next. Nobody relies on chat history; each step reads files and write
 | 11 | Apply the corrections | Claude | copy, review, verification | `11-slides.json` (DidiDecks' slides.json shape) and `11-deck-content-final.md` |
 | 12 | Score the deck against the VC rubric | Claude | final content, memo | `12-scorecard.md` (advisory, never blocks) |
 
-After step 11 the content is in the same shape as an extracted source deck, so DidiDecks'
-existing design step (`/remake-deck`, from "Design-Deck-Variant-as-Single-HTML" on) can
-design it, and the shell can play it.
+After step 11 the content is in the same shape as an extracted source deck.
+`deck-pipeline export` (step 13) copies it into a client-site, and `/remake-deck` then
+skips extraction and goes straight to design, so the shell can play it.
 
 ### The rules that hold it together
 
@@ -74,6 +74,8 @@ where it came from. A run records those versions, so you can always tell which p
 made a deck.
 
 ## How to run it
+
+To test it against the way decks are made today, follow [`TRY-IT.md`](TRY-IT.md).
 
 **In Claude Code** (no API keys needed beyond Claude Code itself), from the repo root:
 

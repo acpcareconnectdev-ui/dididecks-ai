@@ -1,0 +1,91 @@
+# Try the investor pipeline
+
+A short guide for testing whether the pipeline gives a better deck, with less prompting,
+than doing the same work by hand in a Claude Code chat.
+
+## What it is meant to change
+
+Today a good DidiDecks deck depends on someone prompting Claude through research, market
+sizing, the story, the copy and the fact check. The pipeline does those steps from saved
+prompt files (`prompts/01` to `12`), then hands the content to `/remake-deck` for design.
+The question to answer is: **with one command and no prompting, is the content as good as
+or better than what the chat produces, and is every claim easier to trust?**
+
+## 1. See it run, with no keys (2 minutes)
+
+From the repo root:
+
+```bash
+node packages/deck-pipeline/src/cli.mjs run --company "Mock Co" --website https://mock.example \
+  --source README.md --run /tmp/mock-run --mock
+ls /tmp/mock-run
+```
+
+The mock engines return placeholder text, so the content is meaningless. This only shows
+the files each step writes and the order they come in.
+
+## 2. Run it on a real deck
+
+You need two keys in your environment (never in a file in the repo):
+
+```bash
+pnpm install --no-lockfile
+export ANTHROPIC_API_KEY=...        # or sign in once with: ant auth login
+export PERPLEXITY_API_KEY=...
+
+pnpm research-deck --company "EventCut" --website https://eventcut.ai \
+  --source client-sites/eventcut-ai/inputs/<deck>.pdf --pause-for-sources
+```
+
+Pick a deck you have already remade by hand, so you have something to compare against.
+A deck PDF works directly; an existing `Source-Deck-Extraction--<slug>.md` plus its
+`slides.json` works too (pass both with `--source`). Founder notes in a `.md` file work
+when there is no deck.
+
+With `--pause-for-sources` it stops after the research. Open
+`runs/eventcut-investor/SOURCES-TO-APPROVE.md`, delete weak sources from the two
+`*-sources.json` files if you want, create an empty `SOURCES-APPROVED` file in the run
+folder, and run the same command again to finish. Leave the flag off to run straight through.
+
+A full run makes roughly 10 Claude calls and 10 to 15 Perplexity calls.
+
+## 3. Read these four files
+
+| File | What to judge |
+|---|---|
+| `05-market-size.md` | Would an investor accept these numbers? Is every input sourced? |
+| `06-investment-memo.md` | Is the thesis right? Are the objections the ones a partner would raise? |
+| `11-deck-content-final.md` | Is the slide copy deck-ready? Does every claim carry a source? |
+| `12-scorecard.md` | Do you agree with the scores and the top three improvements? |
+
+`09-claim-review.json` and `10-public-verification.json` show what the fact check caught.
+
+## 4. Design it
+
+```bash
+node packages/deck-pipeline/src/cli.mjs export --run runs/eventcut-investor --client-site client-sites/eventcut-ai
+```
+
+Then, in Claude Code:
+
+```text
+/remake-deck "EventCut" client-sites/eventcut-ai runs/eventcut-investor/11-slides.json SOURCE_SLUG=eventcut-investor
+```
+
+The remake plan sees audited content and goes straight to its design step.
+
+## 5. Improve it
+
+- If a step's output is weak, edit that step's prompt in `prompts/`, bump its `version`,
+  and re-run from that step: `pnpm research-deck --run runs/eventcut-investor --from 05 --force`.
+- If you find yourself typing a prompt in chat to fix something, paste it into
+  `captured/` with the date. That is how the pipeline learns what you do by hand.
+- `run-log.json` records which prompt versions made a run, so two runs can be compared.
+
+## Not there yet
+
+- The PDF route gives designers content only: no logos, photos or screenshots. For
+  those, run `/remake-deck`'s extract step on the deck as well.
+- Converting Scroll-UI sections to Play-UI slides is still the separate, manual step.
+- It runs from the command line or Claude Code, not from the app. Wiring it into the
+  product backend is a later step.

@@ -97,3 +97,20 @@ test('helpers', () => {
   assert.deepEqual(sourcesFrom({ citations: ['https://a'] }), [{ url: 'https://a', title: null, date: null }]);
   assert.deepEqual(parseJsonLoose('Here:\n```json\n{"a":1}\n```'), { a: 1 });
 });
+
+test('export hands a finished run to a client-site in /remake-deck shape', async () => {
+  const { exportRun } = await import('../src/export.mjs');
+  const { mkdirSync } = await import('node:fs');
+  const { runDir, engines, intake } = setup();
+  await runPipeline({ runDir, intake, engines, say: quiet });
+  const site = join(runDir, '..', 'client-site');
+  mkdirSync(join(site, 'src'), { recursive: true });
+  const { sourceSlug, written } = exportRun({ runDir, clientSite: site, today: '2026-12-21' });
+  assert.equal(sourceSlug, 'run');
+  const slides = JSON.parse(readFileSync(join(site, 'src/content/source-decks/run/slides.json'), 'utf8'));
+  assert.equal(slides.source, 'run');
+  const narrative = readFileSync(join(site, 'context-v/narratives/Source-Deck-Extraction--run.md'), 'utf8');
+  assert.match(narrative, /## Provenance & flags/);
+  assert.match(narrative, /Audited: PASS \(2026-12-21\)/);
+  assert.equal(written.length, 5);
+});

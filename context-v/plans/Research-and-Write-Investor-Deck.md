@@ -92,16 +92,20 @@ with the program (`node packages/deck-pipeline/src/cli.mjs run ... --only 03`).
 
 ## Step 13: Hand-off to design
 
-Copy the result into the client-site in the same places an extracted source deck lives,
-with `SOURCE_SLUG = RUN_SLUG`:
+Run the export command, which copies the result into the client-site in the same places
+an extracted, audited source deck lives (`SOURCE_SLUG = RUN_SLUG` unless `--slug` is given):
+
+```bash
+node packages/deck-pipeline/src/cli.mjs export --run runs/{{RUN_SLUG}} --client-site {{CLIENT_SITE}}
+```
 
 - `11-slides.json` → `{{CLIENT_SITE}}/src/content/source-decks/{{RUN_SLUG}}/slides.json`
-- `11-deck-content-final.md` → `{{CLIENT_SITE}}/context-v/narratives/Source-Deck-Extraction--{{RUN_SLUG}}.md`
-- `12-scorecard.md` and `06-investment-memo.md` → `{{CLIENT_SITE}}/context-v/narratives/` (internal, for the operator)
+- `11-deck-content-final.md` → `{{CLIENT_SITE}}/context-v/narratives/Source-Deck-Extraction--{{RUN_SLUG}}.md`, with a provenance section that records the prompt versions and an audit PASS from steps 09-11
+- `05-market-size.md`, `06-investment-memo.md`, `12-scorecard.md` → `{{CLIENT_SITE}}/context-v/narratives/` (internal, for the operator)
 
-Then run `Remake-Source-Deck-into-Design-Variants` from its design step (step 3), with
-`SOURCE_SLUG={{RUN_SLUG}}`. Skip its extract and audit steps: this content is already
-checked. Check the client-site is private before writing (see the privacy note in
+Then run `/remake-deck "{{COMPANY}}" {{CLIENT_SITE}} runs/{{RUN_SLUG}}/11-slides.json SOURCE_SLUG={{RUN_SLUG}}`.
+The remake plan sees the audited content, skips extract and audit, and goes straight to
+design. Check the client-site is private before exporting (see the privacy note in
 `Extract-Source-Deck.md`).
 
 ## Report
