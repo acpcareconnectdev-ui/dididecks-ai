@@ -86,6 +86,18 @@ Add the pipeline to Claude Code once: `claude mcp add dididecks-pipeline -- node
 Then say, for example, "Make an investor deck for Tiny Co from notes/tiny-co.md, it's just an
 idea", and Claude starts the run, checks on it, and reads you the deck and the open questions.
 
+### Tell it what investors did
+
+When a deck goes out, record each response:
+
+```bash
+pnpm research-deck outcome --run runs/eventcut-investor --result pass --investor "seed fund, events" --reason "Not sure venues will pay"
+```
+
+After a handful, `runs/_learning/LESSONS.md` shows which rubric questions separated decks
+that got meetings from decks that didn't. The grader reads it, and `/promote-prompts` can
+turn it into prompt changes for you to approve.
+
 ## 4. Design it
 
 ```bash

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // deck-pipeline: run DidiDecks' twelve-step investor pipeline from the command line.
 import { existsSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { runPipeline, slugify, STEP_ORDER } from './run.mjs';
 import { createClaude } from './engines/claude.mjs';
@@ -9,6 +9,7 @@ import { createPerplexity } from './engines/perplexity.mjs';
 import { createMockClaude, createMockPerplexity, mockFetchJson, MOCK_ENV } from './engines/mock.mjs';
 import { exportRun } from './export.mjs';
 import { importTranscripts, LOCAL_DIR } from './capture.mjs';
+import { learn, recordOutcome, RESULTS } from './outcomes.mjs';
 
 const HELP = `deck-pipeline: research a company and write a VC-grade investor deck
 
@@ -18,6 +19,9 @@ Usage:
   deck-pipeline export --run runs/<slug> --client-site client-sites/<name> [--slug <source-slug>]
                                                          (hand the result to /remake-deck)
   deck-pipeline harvest [--match <text>]                 (import past prompts from Claude Code transcripts)
+  deck-pipeline outcome --run runs/<slug> --result <result> [--investor <who>] [--reason <text>]
+                                                         (record what an investor did with the deck)
+  deck-pipeline learn [--runs runs]                      (rebuild runs/_learning/LESSONS.md from all outcomes)
 
 Options:
   --company <name>        Company display name (first run)
@@ -78,6 +82,10 @@ async function main(argv) {
       'client-site': { type: 'string' },
       slug: { type: 'string' },
       match: { type: 'string', default: 'dididecks' },
+      result: { type: 'string' },
+      investor: { type: 'string' },
+      reason: { type: 'string' },
+      runs: { type: 'string', default: 'runs' },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -88,6 +96,23 @@ async function main(argv) {
     const { added, sessions, note } = importTranscripts({ match: values.match });
     console.log(note ?? `Imported ${added} prompts from ${sessions} sessions into ${LOCAL_DIR} (local only, gitignored).`);
     console.log('Next, in Claude Code: /promote-prompts');
+    return 0;
+  }
+  if (!values.help && command === 'outcome') {
+    if (!values.run || !values.result) {
+      console.error(`outcome needs --run and --result (${Object.keys(RESULTS).join(', ')}).`);
+      return 1;
+    }
+    const runDir = resolve(values.run);
+    const entry = recordOutcome(runDir, { result: values.result, investor: values.investor ?? null, reason: values.reason ?? null });
+    const { path } = learn(dirname(runDir));
+    console.log(`Recorded: ${entry.company}, ${entry.result}${entry.reason ? ` ("${entry.reason}")` : ''}. Lessons: ${path}`);
+    return 0;
+  }
+  if (!values.help && command === 'learn') {
+    const { outcomes, path } = learn(resolve(values.runs));
+    console.log(outcomes ? `Rebuilt ${path} from ${outcomes} outcomes.` : 'No outcomes recorded yet. Use: deck-pipeline outcome --run runs/<slug> --result meeting');
+    console.log('To turn lessons into prompt changes, run /promote-prompts in Claude Code.');
     return 0;
   }
   if (values.help || command !== 'run') {

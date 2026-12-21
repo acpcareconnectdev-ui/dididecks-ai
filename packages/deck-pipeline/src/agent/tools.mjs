@@ -8,6 +8,7 @@ import { basename, join, resolve } from 'node:path';
 import { slugify, STEP_ORDER } from '../run.mjs';
 import { loadSteps } from '../prompts.mjs';
 import { defaultMemoryDir, parseQuestions } from '../memory.mjs';
+import { learn, recordOutcome, RESULTS } from '../outcomes.mjs';
 import { approvedFile, CHECKPOINTS, notesFile, pageFile } from '../checkpoints.mjs';
 
 const CLI = new URL('../cli.mjs', import.meta.url).pathname;
@@ -68,6 +69,20 @@ export const TOOL_DEFINITIONS = [
         answers: { type: 'array', items: { type: 'object', properties: { question: { type: 'string' }, answer: { type: 'string' } }, required: ['question', 'answer'] } },
       },
       required: ['company', 'answers'],
+    },
+  },
+  {
+    name: 'record_deck_outcome',
+    description: 'Record what an investor did with a deck from a run: meeting, second-meeting, term-sheet, invested, pass or no-reply, with their reason if given. Rebuilds the lessons the grader reads. Describe the investor by type (e.g. "seed fund, fintech"), not by name, unless the user says otherwise.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        run: { type: 'string' },
+        result: { type: 'string', enum: Object.keys(RESULTS) },
+        investor: { type: 'string' },
+        reason: { type: 'string' },
+      },
+      required: ['run', 'result'],
     },
   },
 ];
@@ -153,6 +168,13 @@ export function createAgentTools({ runsDir = resolve('runs'), spawnRun = default
       const pid = spawnRun(args, join(runDir, LOG_FILE));
       writeFileSync(join(runDir, PID_FILE), String(pid));
       return { run: basename(runDir), approved: checkpoint, resumed: true };
+    },
+
+    record_deck_outcome({ run, result, investor, reason }) {
+      const runDir = runDirOf(run);
+      const entry = recordOutcome(runDir, { result, investor: investor ?? null, reason: reason ?? null });
+      const { outcomes, path } = learn(runsDir);
+      return { recorded: `${entry.company}: ${entry.result}`, outcomes_so_far: outcomes, lessons: path };
     },
 
     list_founder_questions({ company }) {

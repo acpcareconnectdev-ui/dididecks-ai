@@ -11,6 +11,7 @@ import { applyMarketInputs } from './market.mjs';
 import { applyRevision, averageScore, DEFAULT_ROUNDS, knownEvidenceIds, renderScorecard, weakSlides } from './grader.mjs';
 import { renderFindings, runLookups, toolMenu, fetchJson as defaultFetchJson } from './tools/index.mjs';
 import { checkpointAfter, founderDirection, parseCheckpoints, writeCheckpointPage } from './checkpoints.mjs';
+import { lessonsForGrader } from './outcomes.mjs';
 import { defaultMemoryDir, memoryForStep01, rememberRun } from './memory.mjs';
 import { decideStage, IDEA_COMPETITOR_BRIEF, IDEA_RESEARCH_BRIEF } from './stage.mjs';
 
@@ -362,8 +363,9 @@ const STEP_RUNNERS = {
     ctx.write('12-slides-graded.json', deck);
     const rounds = [];
     let best = null;
+    const lessons = lessonsForGrader(ctx.runDir) ?? undefined;
     for (let round = 1; ; round++) {
-      const grade = await ctx.claudeJson(step);
+      const grade = await ctx.claudeJson(step, lessons);
       const weak = weakSlides(grade).map((s) => s.slot);
       const average = averageScore(grade);
       const entry = { round, average, weak };
