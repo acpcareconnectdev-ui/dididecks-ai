@@ -76,7 +76,7 @@ with the program (`node packages/deck-pipeline/src/cli.mjs run ... --only 03`).
 |---|---|---|
 | 00 | Write `00-intake.json` from the variables | |
 | 01 | `01-understand-source.md` | Facts have IDs and quotes |
-| 02 | `02-research-plan.md` | Questions contain no company name, customer names or private numbers |
+| 02 | `02-plan-research.md` | Questions contain no company name, customer names or private numbers |
 | 03 | `03-research-market.md` (once per question) | Every finding has a URL |
 | 04 | `04-research-competitors.md` | The company itself isn't listed |
 | | Pause if `PAUSE_FOR_SOURCES` | A person deletes weak sources from `03-sources.json` |
