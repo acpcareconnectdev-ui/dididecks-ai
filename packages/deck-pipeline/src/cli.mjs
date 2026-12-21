@@ -25,6 +25,10 @@ Options:
   --source <path>         Founder material: a PDF, a DidiDecks extraction (.md/.json) or notes.
                           Repeat for several files.
   --audience <who>        angel | seed-vc | series-a-vc | ic   (default: seed-vc)
+  --stage <stage>         idea | pre-launch | early-revenue | scaling. Optional: step 01 decides
+                          from the material. idea and pre-launch take the idea path (research
+                          the problem, market and comparables, not the company). --website is
+                          optional on that path.
   --notes <text>          Anything else the pipeline should know
   --run <dir>             Run folder (default: runs/<company-slug>-investor)
   --only <steps>          Run only these steps, e.g. --only 03,04
@@ -52,6 +56,7 @@ async function main(argv) {
       website: { type: 'string' },
       source: { type: 'string', multiple: true },
       audience: { type: 'string', default: 'seed-vc' },
+      stage: { type: 'string' },
       notes: { type: 'string' },
       run: { type: 'string' },
       only: { type: 'string' },
@@ -83,9 +88,10 @@ async function main(argv) {
   const starting = !existsSync(join(runDir, '00-intake.json'));
   let intake;
   if (starting || values.company) {
-    const missing = ['company', 'website', 'source'].filter((k) => !values[k]);
+    const ideaStage = ['idea', 'pre-launch'].includes(values.stage);
+    const missing = ['company', ...(ideaStage ? [] : ['website']), 'source'].filter((k) => !values[k]);
     if (missing.length) {
-      console.error(`Missing --${missing.join(', --')}. A new run needs a company, its website and at least one source file.`);
+      console.error(`Missing --${missing.join(', --')}. A new run needs a company, its website and at least one source file (no website needed with --stage idea).`);
       return 1;
     }
     const sources = values.source.map((p) => resolve(p));
@@ -94,7 +100,7 @@ async function main(argv) {
       console.error(`Source file not found: ${absent.join(', ')}`);
       return 1;
     }
-    intake = { company: values.company, website: values.website, sources, audience: values.audience, notes: values.notes ?? '', run_slug: runDir.split(/[\\/]/).pop() };
+    intake = { company: values.company, website: values.website ?? null, sources, audience: values.audience, stage: values.stage ?? null, notes: values.notes ?? '', run_slug: runDir.split(/[\\/]/).pop() };
   }
 
   const engines = values.mock

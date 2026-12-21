@@ -47,6 +47,17 @@ With `--pause-for-sources` it stops after the research. Open
 `*-sources.json` files if you want, create an empty `SOURCES-APPROVED` file in the run
 folder, and run the same command again to finish. Leave the flag off to run straight through.
 
+**Just an idea, or not launched yet?** That is the usual case, and it works. Pass the
+founder's notes and `--stage idea` (no `--website` needed):
+
+```bash
+pnpm research-deck --company "Tiny Co" --stage idea --source notes/tiny-co.md
+```
+
+The research then covers the problem, buyers, market, competitors and comparable
+companies instead of the company, and every traction gap becomes a question for the
+founder. Without `--stage`, step 01 decides; check `00-stage.json` after it runs.
+
 A full run makes roughly 10 Claude calls and 10 to 15 Perplexity calls.
 
 ## 3. Read these four files

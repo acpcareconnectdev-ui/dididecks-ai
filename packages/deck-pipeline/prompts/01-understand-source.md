@@ -9,7 +9,7 @@ writes: 01-company-facts.md
 shared: [evidence-rules, output-rules]
 phase: understanding
 skills: []
-version: 1
+version: 2
 origin: "Deck V4 research_planning stage (first half) + MemoPop deck_analyst"
 ---
 # Step 01: Understand the company from its own material
@@ -42,6 +42,14 @@ company facts that every later step can cite. You do not research, judge or writ
 5. Note contradictions between parts of the material (two different revenue numbers,
    for example). Don't resolve them; list both.
 6. List what an investor would expect that the material does not contain.
+7. Decide the stage. Many companies that come through here are only an idea or are not
+   launched yet, and nothing about them is on the web. Say so plainly: it decides how the
+   rest of the pipeline researches and writes. Use `idea` (no product yet), `pre-launch`
+   (product being built or tested, no paying customers), `early-revenue` (some paying
+   customers or revenue) or `scaling`. Judge from `actual` facts only, never from targets.
+   Judge the public footprint from the material too: `none` (no website or only a
+   placeholder, no press), `thin` (a website, little else) or `some` (press, listings,
+   public customers).
 
 ## Output: Markdown with exactly these headings
 
@@ -61,6 +69,11 @@ Mark anything uncertain as uncertain.)
 
 ## Missing evidence
 - (what an investor will ask for that is not in the material)
+
+## Stage
+stage: idea | pre-launch | early-revenue | scaling
+public footprint: none | thin | some
+(One line on why, citing fact IDs.)
 
 ## Public research context
 (The category, buyer type, workflow, geography and period that public research should

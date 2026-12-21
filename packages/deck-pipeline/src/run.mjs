@@ -1,6 +1,6 @@
 // Runs the twelve steps in order. Each step reads files from the run folder and writes
 // files back, so a run can stop and resume, and a person can edit any file in between.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { claudeSystem, loadSteps, perplexitySystem, section, stepVersions } from './prompts.mjs';
 import { parseJsonLoose } from './json.mjs';
@@ -8,6 +8,7 @@ import { SourceRegistry } from './sources.mjs';
 import { renderSlidesMarkdown } from './render.mjs';
 import { loadSkillCatalog, resolveSkillPlan, skillsForStep } from './skills.mjs';
 import { applyMarketInputs } from './market.mjs';
+import { decideStage, IDEA_COMPETITOR_BRIEF, IDEA_RESEARCH_BRIEF } from './stage.mjs';
 
 export const STEP_ORDER = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
 const INTAKE_FILE = '00-intake.json';
@@ -20,7 +21,7 @@ export function slugify(text) {
 /**
  * @param {object} options
  * @param {string} options.runDir
- * @param {object} [options.intake] company, website, sources, audience, notes. Required on a first run.
+ * @param {object} [options.intake] company, website, sources, audience, notes, stage. Required on a first run.
  * @param {{claude: object, perplexity: object}} options.engines
  * @param {string[]} [options.only] run only these steps
  * @param {string} [options.from] start at this step
@@ -51,9 +52,11 @@ export async function runPipeline({ runDir, intake, engines, only, from, force =
       say(`  ${id} ${step.title}: already done, skipping`);
       continue;
     }
+    if (id === '01') rmSync(join(runDir, '00-stage.json'), { force: true }); // redo the stage with the new facts
     say(`▶ ${id} ${step.title} (${step.engine})`);
     const started = Date.now();
     const written = await STEP_RUNNERS[id](ctx, step);
+    if (id === '01') ctx.stagePlan();
     ctx.log({ step: id, name: step.name, version: step.version, engine: step.engine, seconds: Math.round((Date.now() - started) / 1000), outputs: written });
     say(`  ✓ wrote ${written.join(', ')}`);
 
@@ -115,6 +118,26 @@ class RunContext {
     return resolveSkillPlan(`${this.intake.notes ?? ''}`);
   }
 
+  /**
+   * The run's path: `idea` for idea and pre-launch companies, `traction` otherwise.
+   * Decided once the company facts exist and saved to 00-stage.json, so a person can
+   * read it, and change it, before the later steps run.
+   */
+  stagePlan() {
+    const planPath = this.path('00-stage.json');
+    if (existsSync(planPath)) return JSON.parse(readFileSync(planPath, 'utf8'));
+    const factsPath = this.path('01-company-facts.md');
+    if (!existsSync(factsPath)) return decideStage(this.intake);
+    const plan = { ...decideStage(this.intake, readFileSync(factsPath, 'utf8')), based_on: '01-company-facts.md' };
+    writeFileSync(planPath, JSON.stringify(plan, null, 2) + '\n');
+    this.say(`  stage: ${plan.stage}, public footprint ${plan.footprint} → ${plan.path} path (${plan.decided_by})`);
+    return plan;
+  }
+
+  isIdeaPath() {
+    return this.stagePlan().path === 'idea';
+  }
+
   skillsFor(step) {
     this.catalog ??= loadSkillCatalog();
     return skillsForStep(step, this.skillPlan(), this.catalog);
@@ -138,7 +161,9 @@ class RunContext {
     const content = this.readsAsBlocks(step);
     if (extraText) content.push({ type: 'text', text: extraText });
     content.push({ type: 'text', text: `Do step ${step.step} (${step.title}) now. Return only the output it asks for.` });
-    const { text } = await this.engines.claude.complete({ system: claudeSystem(step, this.vars, this.skillsFor(step)), content });
+    const extraShared = step.step !== '01' && this.isIdeaPath() ? ['idea-stage'] : [];
+    const system = claudeSystem(step, { ...this.vars, STAGE: this.stagePlan().stage }, this.skillsFor(step), extraShared);
+    const { text } = await this.engines.claude.complete({ system, content });
     return text;
   }
 
@@ -192,7 +217,9 @@ const STEP_RUNNERS = {
 
   async '02'(ctx, step) {
     const { sector, research_priority: priority } = ctx.skillPlan();
-    const plan = await ctx.claudeJson(step, `Research priorities for a ${sector} company, most important first: ${priority.join(', ')}. Use them to choose and order the questions where the facts make them relevant.`);
+    const brief = [`Research priorities for a ${sector} company, most important first: ${priority.join(', ')}. Use them to choose and order the questions where the facts make them relevant.`];
+    if (ctx.isIdeaPath()) brief.push('', IDEA_RESEARCH_BRIEF);
+    const plan = await ctx.claudeJson(step, brief.join('\n'));
     if (!Array.isArray(plan.questions) || plan.questions.length === 0) throw new Error('Step 02 returned no research questions.');
     plan.questions = plan.questions.map((q) => ({ ...q, question: scrubQuestion(q.question, ctx.intake.company) }));
     return [ctx.write(step.writes, plan)];
@@ -216,7 +243,11 @@ const STEP_RUNNERS = {
 
   async '04'(ctx, step) {
     const facts = ctx.read('01-company-facts.md');
-    const user = [`Company: ${ctx.intake.company}`, `Website: ${ctx.intake.website}`, '', 'What the company is:', section(facts, 'What the company is') || facts.slice(0, 3000)].join('\n');
+    const described = section(facts, 'What the company is') || facts.slice(0, 3000);
+    // On the idea path the company isn't on the web, and its name would only find namesakes.
+    const user = ctx.isIdeaPath()
+      ? [IDEA_COMPETITOR_BRIEF, '', 'What the company plans to do:', scrubQuestion(described, ctx.intake.company)].join('\n')
+      : [`Company: ${ctx.intake.company}`, `Website: ${ctx.intake.website}`, '', 'What the company is:', described].join('\n');
     const { text, sources } = await ctx.engines.perplexity.complete({ system: perplexitySystem(step, ctx.vars), user, model: step.model });
     const registry = new SourceRegistry('C');
     const body = registry.relabel(text, sources);
