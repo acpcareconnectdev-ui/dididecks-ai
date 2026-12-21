@@ -179,6 +179,25 @@ pnpm research-deck --company "Mock Co" --website https://mock.example \
 Tests: `pnpm test:deck-pipeline` (or `node --test "test/*.test.mjs"` in this folder).
 They use the mock engines, so they run in CI with no keys.
 
+## Use it from an agent (MCP server)
+
+`src/agent/server.mjs` is a Model Context Protocol server with no dependencies, so Claude
+Code, Claude Desktop or any other agent can make a deck without a UI. From the repo root:
+
+```bash
+claude mcp add dididecks-pipeline -- node packages/deck-pipeline/src/agent/server.mjs
+```
+
+Keys come from the environment it starts in. Runs go to `runs/` (or `DECK_PIPELINE_RUNS_DIR`).
+
+| Tool | What it does |
+|---|---|
+| `start_deck_run` | Starts a run in the background (company, sources, optional website, stage, `mock`) |
+| `deck_run_status` | Running, paused, failed or finished; steps done; stage; grader rounds; files |
+| `read_deck_run_file` | Reads one output, e.g. `12-deck-content-graded.md` or `12-scorecard.md` |
+| `list_founder_questions` | Open and answered questions in the company memory |
+| `answer_founder_questions` | Saves the founder's answers for the next run |
+
 ## Adding to the memory
 
 When someone gets a good result by typing a prompt into a chat, paste it into

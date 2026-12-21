@@ -79,6 +79,12 @@ Fill in the `Answer:` lines with the founder (and add anything every run should 
 `corrections.md` in the same folder), then start a new run for the same company. Step 01
 reads the answers as founder facts, so traction gaps close instead of coming back.
 
+### Or ask Claude to do it
+
+Add the pipeline to Claude Code once: `claude mcp add dididecks-pipeline -- node packages/deck-pipeline/src/agent/server.mjs`.
+Then say, for example, "Make an investor deck for Tiny Co from notes/tiny-co.md, it's just an
+idea", and Claude starts the run, checks on it, and reads you the deck and the open questions.
+
 ## 4. Design it
 
 ```bash
