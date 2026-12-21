@@ -6,7 +6,7 @@ function stepOf(system) {
 }
 
 const CLAUDE_OUTPUTS = {
-  '01': `# Company facts: Mock Co\n\n## What the company is\nMock Co sells booking software to independent clinics in the UK. (Mock output.)\n\n## Facts\n- F1 [actual] Founded 2022. "Founded 2022" (slide 1)\n- F2 [actual] 40 paying clinics. "40 paying clinics" (slide 4)\n\n## Contradictions\n- None found\n\n## Missing evidence\n- Revenue\n\n## Public research context\nBooking software for independent clinics in the UK.`,
+  '01': `# Company facts: Mock Co\n\n## What the company is\nMock Co sells booking software to independent clinics in the UK. (Mock output.)\n\n## Facts\n- F1 [actual] Founded 2022. "Founded 2022" (slide 1)\n- F2 [actual] 40 paying clinics. "40 paying clinics" (slide 4)\n\n## Contradictions\n- None found\n\n## Missing evidence\n- Revenue\n\n## Stage\nstage: early-revenue\npublic footprint: thin\nF2 shows paying clinics.\n\n## Public research context\nBooking software for independent clinics in the UK.`,
   '02': JSON.stringify({
     company_category: 'booking software for independent clinics',
     geography: 'United Kingdom',

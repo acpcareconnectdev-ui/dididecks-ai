@@ -43,7 +43,8 @@ run by the program in that package, so a chat session and the product do the sam
 | Variable | Required | Default | Meaning |
 |---|---|---|---|
 | `COMPANY` | yes | | Company display name |
-| `WEBSITE` | yes | | The company's website, used to tell it apart from similarly named companies |
+| `WEBSITE` | yes, unless `STAGE` is idea or pre-launch | | The company's website, used to tell it apart from similarly named companies |
+| `STAGE` | no | decided in step 01 | `idea`, `pre-launch`, `early-revenue` or `scaling`. Idea and pre-launch take the idea path (below) |
 | `SOURCE` | yes | | The founder's material: a deck PDF, a DidiDecks extraction (`Source-Deck-Extraction--<slug>.md` + `slides.json`), or notes. Several paths are fine. |
 | `RUN_SLUG` | no | `<company-slug>-investor` | Name of the run folder |
 | `RUN_DIR` | no | `runs/<RUN_SLUG>/` (gitignored) | Where every step writes its output |
@@ -72,6 +73,21 @@ finding the IDs the step names and keep the URL, title and date of each source i
 `03-sources.json` (`[{"id":"R1","url":"...","title":"...","date":"...","question":"Q1"}]`).
 If `PERPLEXITY_API_KEY` is set and Node is available, you may instead run that one step
 with the program (`node packages/deck-pipeline/src/cli.mjs run ... --only 03`).
+
+## The idea path
+
+Most companies that come through here are tiny, not launched, or only an idea, so a web
+search for the company finds nothing. Step 01 writes a `## Stage` section (stage and public
+footprint). After step 01, write `00-stage.json` with `stage`, `footprint` and `path`:
+`idea` for idea or pre-launch (or no footprint and no `[actual]` traction facts), else
+`traction`. `STAGE`, if given, wins. On the idea path:
+
+- Every Claude step after 01 also gets `prompts/shared/idea-stage.md`.
+- Step 02 plans questions about the problem, buyers, market, competitors, comparable
+  companies and why now, and nothing about the company.
+- Step 04 gets no company name or website, only what the company plans to do, and also
+  lists comparable companies.
+- Missing traction goes to the founder questions, never onto a slide as a number.
 
 ## Steps
 

@@ -65,10 +65,13 @@ export function fillVariables(text, vars) {
   return text.replace(/\{\{(\w+)\}\}/g, (m, name) => (vars[name] ?? m));
 }
 
-/** Claude's system prompt for a step: its body, then its shared rules, then its skills. */
-export function claudeSystem(step, vars, skillNames = step.skills) {
+/**
+ * Claude's system prompt for a step: its body, then its shared rules, then its skills.
+ * `extraShared` adds rules the run chose, such as `idea-stage` on the idea path.
+ */
+export function claudeSystem(step, vars, skillNames = step.skills, extraShared = []) {
   const parts = [step.body.trim()];
-  for (const name of asList(step.shared)) {
+  for (const name of [...asList(step.shared), ...extraShared]) {
     parts.push(readFileSync(join(PROMPTS_DIR, 'shared', `${name}.md`), 'utf8').trim());
   }
   for (const name of asList(skillNames)) {

@@ -88,7 +88,13 @@ skips extraction and goes straight to design, so the shell can play it.
 5. **Research is reviewed twice:** once against the evidence it cites (step 09) and once
    against the live web (step 10).
 6. **The scorecard advises, it doesn't gate.** The person running the deck decides.
-7. **Skills fit the company.** Every company gets the core skills; a SaaS, marketplace,
+7. **Idea-stage companies get their own path.** Most companies here are too small or too
+   early to be on the web. Step 01 decides the stage and the public footprint and saves it
+   to `00-stage.json`. Idea and pre-launch companies take the idea path: research covers
+   the problem, the buyers, the market, competitors and comparable companies, never the
+   company; company facts come only from the founder; and missing traction becomes
+   questions for the founder. See [`prompts/shared/idea-stage.md`](prompts/shared/idea-stage.md).
+8. **Skills fit the company.** Every company gets the core skills; a SaaS, marketplace,
    fintech, hardware or biotech company also gets its sector skill. See
    [`skills/README.md`](skills/README.md).
 
