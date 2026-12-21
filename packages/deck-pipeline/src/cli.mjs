@@ -34,6 +34,8 @@ Options:
   --only <steps>          Run only these steps, e.g. --only 03,04
   --from <step>           Start at this step, e.g. --from 05
   --force                 Redo steps even if their output files exist
+  --memory <dir>          Company memory folder (default runs/_memory/<company-slug>). Point it
+                          at a private client-site folder to keep it with the client.
   --grader-rounds <n>     How many times step 12 may send weak slides back to be rewritten
                           (default 2; 0 grades without rewriting)
   --pause-for-sources     Stop after step 04 so a person can approve the sources
@@ -61,6 +63,7 @@ async function main(argv) {
       audience: { type: 'string', default: 'seed-vc' },
       stage: { type: 'string' },
       'grader-rounds': { type: 'string' },
+      memory: { type: 'string' },
       notes: { type: 'string' },
       run: { type: 'string' },
       only: { type: 'string' },
@@ -120,10 +123,12 @@ async function main(argv) {
     from: values.from?.padStart(2, '0'),
     force: values.force,
     pauseForSources: values['pause-for-sources'],
+    memoryDir: values.memory ? resolve(values.memory) : undefined,
     graderRounds: values['grader-rounds'] === undefined ? undefined : Number(values['grader-rounds']),
   });
   if (!result.paused) {
     console.log(`\nDone. Read ${join(runDir, '12-deck-content-graded.md')} and ${join(runDir, '12-scorecard.md')}.`);
+    console.log(`Founder questions to answer before the next run: the company memory folder (see "memory:" above).`);
     console.log(`Design it: deck-pipeline export --run ${runDir} --client-site client-sites/<name>`);
   }
   return 0;

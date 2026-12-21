@@ -9,7 +9,7 @@ writes: 01-company-facts.md
 shared: [evidence-rules, output-rules]
 phase: understanding
 skills: []
-version: 2
+version: 3
 origin: "Deck V4 research_planning stage (first half) + MemoPop deck_analyst"
 ---
 # Step 01: Understand the company from its own material
@@ -26,6 +26,11 @@ company facts that every later step can cite. You do not research, judge or writ
   pipeline typed.
 - `SOURCE FILES`: the founder's material. It may be a PDF, an extraction made by
   DidiDecks' `Extract-Source-Deck` prompt, or plain notes.
+- `<company-memory>`, when earlier runs exist: the founder's answers to earlier
+  questions, and corrections from the people running the deck. Answers are founder
+  material: give each an `F` ID, mark its status, and cite it as "founder answer (date)".
+  A correction overrides anything it contradicts. When an answer is newer than a figure
+  in the source files, keep both and list the difference under Contradictions.
 
 ## Method
 

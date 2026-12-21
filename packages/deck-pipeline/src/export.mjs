@@ -52,5 +52,12 @@ export function exportRun({ runDir, clientSite, slug, today = new Date().toISOSt
     copyFileSync(join(runDir, file), target);
     written.push(target);
   }
+  // The company memory's open questions travel with the deck, for the client conversation.
+  const questions = intake.memory_dir && join(intake.memory_dir, 'questions-for-founder.md');
+  if (questions && existsSync(questions)) {
+    const target = join(narrativesDir, `Founder-Questions--${sourceSlug}.md`);
+    copyFileSync(questions, target);
+    written.push(target);
+  }
   return { sourceSlug, written };
 }
