@@ -32,6 +32,7 @@ You need two keys in your environment (never in a file in the repo):
 pnpm install --no-lockfile
 export ANTHROPIC_API_KEY=...        # or sign in once with: ant auth login
 export PERPLEXITY_API_KEY=...
+export CENSUS_API_KEY=...           # optional, free: US business counts for market sizing
 
 pnpm research-deck --company "EventCut" --website https://eventcut.ai \
   --source client-sites/eventcut-ai/inputs/<deck>.pdf --pause-for-sources

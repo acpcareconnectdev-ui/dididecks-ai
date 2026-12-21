@@ -4,7 +4,7 @@ name: revise-weak-slides
 title: "Rewrite the slides the grader marked weak, from evidence already in the run"
 engine: claude
 format: json
-reads: [12-slides-graded.json, 12-round-grade.json, 00-stage.json, 01-company-facts.md, 03-research.md, 04-competitors.md, 05-market-size.md, 06-investment-memo.md]
+reads: [12-slides-graded.json, 12-round-grade.json, 00-stage.json, 01-company-facts.md, 03-research.md, 04-competitors.md, 05-market-size.md, 06-investment-memo.md, 04b-data.md]
 writes: []
 shared: [evidence-rules, vc-quality-bar, output-rules]
 skills: [vc-evidence-rubric]

@@ -4,7 +4,7 @@ name: write-investment-memo
 title: "Write the internal investment memo"
 engine: claude
 format: markdown
-reads: [01-company-facts.md, 03-research.md, 04-competitors.md, 05-market-size.md]
+reads: [01-company-facts.md, 03-research.md, 04-competitors.md, 05-market-size.md, 04b-data.md]
 writes: 06-investment-memo.md
 shared: [evidence-rules, vc-quality-bar, output-rules]
 phase: analysis

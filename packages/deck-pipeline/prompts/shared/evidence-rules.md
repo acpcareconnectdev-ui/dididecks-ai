@@ -10,6 +10,9 @@ the DidiDecks VC Evidence Rubric. Every step obeys them, whatever else its promp
   - **Public research** (IDs `R1`, `R2`, ... and `C1`, `C2`, ... for competitors) comes only
     from cited web pages. It can support market, buyer, competitor, regulation and why-now
     points. It never becomes company traction.
+  - **Official statistics** (IDs `S1`, `S2`, ...) were looked up directly from a statistics
+    API (step 04b), with the exact query URL. They are public evidence like `R`, and the
+    best source for buyer counts. Prefer an `S` figure to an `R` figure for the same number.
   - **Derived figures** (IDs `D1`, ...) are arithmetic on the two above, with the formula and
     both inputs' IDs written next to the result.
 - Never invent a customer, metric, price, market size, competitor, partner, regulatory fact,

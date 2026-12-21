@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { runPipeline, slugify, STEP_ORDER } from './run.mjs';
 import { createClaude } from './engines/claude.mjs';
 import { createPerplexity } from './engines/perplexity.mjs';
-import { createMockClaude, createMockPerplexity } from './engines/mock.mjs';
+import { createMockClaude, createMockPerplexity, mockFetchJson, MOCK_ENV } from './engines/mock.mjs';
 import { exportRun } from './export.mjs';
 import { importTranscripts, LOCAL_DIR } from './capture.mjs';
 
@@ -43,6 +43,7 @@ Options:
 Keys (environment variables, never files in the repo):
   ANTHROPIC_API_KEY       or sign in once with \`ant auth login\`
   PERPLEXITY_API_KEY      for steps 03, 04 and 10
+  CENSUS_API_KEY          optional, free: lets step 04b count US businesses by industry
   DECK_PIPELINE_CLAUDE_MODEL   default claude-opus-5-5
   DECK_PIPELINE_CLAUDE_EFFORT  default high
 
@@ -107,7 +108,7 @@ async function main(argv) {
   }
 
   const engines = values.mock
-    ? { claude: createMockClaude(), perplexity: createMockPerplexity() }
+    ? { claude: createMockClaude(), perplexity: createMockPerplexity(), fetchJson: mockFetchJson, env: MOCK_ENV }
     : { claude: createClaude(), perplexity: createPerplexity() };
 
   console.log(`DidiDecks investor pipeline → ${runDir}${values.mock ? ' (mock engines)' : ''}`);

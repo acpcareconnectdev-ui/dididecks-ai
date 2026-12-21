@@ -58,6 +58,7 @@ file to the next. Nobody relies on chat history; each step reads files and write
 | 02 | Plan the public research | Claude | facts | `02-research-plan.json`: 6-10 questions an investor needs answered |
 | 03 | Research each question on the web | Perplexity | the plan | `03-research.md`, `03-sources.json`: findings `R1, R2...`, each with its URL |
 | 04 | Find competitors and substitutes | Perplexity | facts | `04-competitors.md`: competitors `C1, C2...` with sources |
+| 04b | Look up official statistics | Claude picks, the app calls the APIs | facts, research | `04b-data.md`, `04b-data.json`: figures `S1, S2...` (US Census business counts, World Bank indicators), each with its query URL |
 | 05 | Size the market the way investors accept | Claude | facts, research, competitors | `05-market-size.md`: founder claim vs published estimate vs bottom-up |
 | 06 | Write the internal investment memo | Claude | all of the above | `06-investment-memo.md`: thesis, objections, missing proof |
 | 07 | Outline the story slide by slide | Claude | memo, facts, market | `07-outline.json`: slide roles, evidence allowed per slide |
@@ -75,8 +76,8 @@ skips extraction and goes straight to design, so the shell can play it.
 
 1. **Three kinds of evidence, never mixed.** Company facts (`F`) come only from the
    founder's material and are the only proof of traction, revenue, customers and team.
-   Public research (`R`, `C`) can support market, buyer, competitor and why-now points,
-   never company traction. Derived figures (`D`) are arithmetic on the two, with the
+   Public research (`R`, `C`) and official statistics (`S`) can support market, buyer,
+   competitor and why-now points, never company traction. Derived figures (`D`) are arithmetic on the two, with the
    formula shown. See [`prompts/shared/evidence-rules.md`](prompts/shared/evidence-rules.md).
 2. **Every claim carries its ID** from step 01 to the final footnote, so an investor can
    check where any number came from.
