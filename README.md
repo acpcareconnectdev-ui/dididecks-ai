@@ -50,6 +50,7 @@ agent chats (Claude desktop, pi, Cursor, Codex), load the matching skill from
 
 | Command | What it does |
 |---|---|
+| `/research-deck <Company> <website> <source> [KEY=value …]` | Writes a VC-grade investor deck from the founder's own material (deck PDF, extraction or notes). It researches the market and competitors on the web, sizes the market the way investors accept, writes the investment memo, the story and the slide copy with a source on every claim, checks each claim against its evidence and again on the live web, and scores the result against the VC evidence rubric. The output is in `/remake-deck`'s input shape, so designers pick it up directly. Method: [`packages/deck-pipeline/README.md`](./packages/deck-pipeline/README.md). |
 | `/remake-deck <Company> <client-site> <source-deck> [KEY=value …]` | Turns a source deck (PDF, PPTX, or slide images) into 3 clean-room design variants that play in the Scroll-UI shell at `/scroll/<deck>/v1…v3/`. It extracts and audits the deck, designs each variant from the content only, refactors each into `Section__<Name>.astro` components, and verifies them in a real browser. Optional overrides: `N_VARIANTS`, `DECK_SLUG`, `CONTENT_POLICY`, `BRAND_POLICY`, `INCLUDE_FAITHFUL`. Runs for 30–60 minutes. |
 | `/slide-target <deck> <variant> <slot>` | Loads everything about one slide and scopes the work to it. Skill only: [`slide-target`](./context-v/agent-skills/slide-target/SKILL.md). |
 
