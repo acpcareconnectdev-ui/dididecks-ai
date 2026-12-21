@@ -4,7 +4,7 @@ name: apply-corrections
 title: "Apply the corrections and produce the final content"
 engine: claude
 format: json
-reads: [08-deck-content.md, 09-claim-review.json, 10-public-verification.json, 07-outline.json, 01-company-facts.md, 03-sources.json]
+reads: [08-deck-content.md, 09-claim-review.json, 10-public-verification.json, 07-outline.json, 01-company-facts.md, 03-sources.json, 04-sources.json]
 writes: [11-slides.json, 11-deck-content-final.md]
 shared: [evidence-rules, output-rules]
 skills: []
@@ -30,7 +30,7 @@ this content exactly as they work from an extracted source deck.
    its original source is a primary publisher, and otherwise softens it to what the
    source actually supports.
 3. Turn each inline evidence ID into a footnote block on the same slide. For public
-   sources, the footnote names the publisher, title, year and URL (from `03-sources.json`
+   sources, the footnote names the publisher, title, year and URL (from `03-sources.json`, `04-sources.json`
    or the verification). For company facts, it says "Company material" and where.
 4. Keep every slide, in the outline's order.
 

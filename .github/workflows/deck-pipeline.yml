@@ -1,0 +1,41 @@
+name: deck-pipeline tests
+
+on:
+  pull_request:
+    paths:
+      - 'packages/deck-pipeline/**'
+      - '.github/workflows/deck-pipeline.yml'
+  push:
+    branches: [development]
+    paths:
+      - 'packages/deck-pipeline/**'
+      - '.github/workflows/deck-pipeline.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The tests use the offline mock engines, so they need no install and no API keys.
+      - name: Test the prompts and the runner
+        working-directory: packages/deck-pipeline
+        run: node --test "test/*.test.mjs"
+
+      - name: Run the whole pipeline offline
+        run: |
+          printf '# Mock Co\nFounded 2022. 40 paying clinics.\n' > /tmp/notes.md
+          node packages/deck-pipeline/src/cli.mjs run --company "Mock Co" --website https://mock.example \
+            --source /tmp/notes.md --run /tmp/mock-run --mock
+          test -s /tmp/mock-run/11-slides.json
+          test -s /tmp/mock-run/12-scorecard.md
