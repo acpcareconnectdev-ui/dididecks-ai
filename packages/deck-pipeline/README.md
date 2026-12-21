@@ -56,12 +56,16 @@ skips extraction and goes straight to design, so the shell can play it.
 5. **Research is reviewed twice:** once against the evidence it cites (step 09) and once
    against the live web (step 10).
 6. **The scorecard advises, it doesn't gate.** The person running the deck decides.
+7. **Skills fit the company.** Every company gets the core skills; a SaaS, marketplace,
+   fintech, hardware or biotech company also gets its sector skill. See
+   [`skills/README.md`](skills/README.md).
 
 ## What's in this folder
 
 ```
 prompts/          one file per step, 01-12, plus shared/ rules every step includes
-skills/           portable SKILL.md files (market-sizing, vc-evidence-rubric) from Deck V4
+skills/           24 portable SKILL.md files: Deck V4's 19 skills, market sizing, the evidence
+                  rubric, and V4's enrichment, design and review prompts (see skills/README.md)
 methods/          the research behind the methods (how VCs judge a market size)
 captured/         inbox for prompts typed into a chat that should become steps
 src/              the runner (cli.mjs, run.mjs) and the Claude, Perplexity and mock engines

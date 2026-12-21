@@ -58,7 +58,10 @@ You are the **orchestrator**. You don't write the deck yourself. For each step:
 1. Open the step's prompt file. Read its header: which files it reads and writes, which
    `shared/` rules and `skills/` to include.
 2. Hand the step to a subagent with exactly: the prompt body, the shared rules and skills
-   named in the header, and the input files named in `reads`. Nothing else. No chat history.
+   named in the header, the company's skills for the step's `phase` (see
+   `packages/deck-pipeline/skills/README.md`: the core set plus one sector skill, decided
+   after step 01 and saved to `00-skill-plan.json`), and the input files named in `reads`.
+   Nothing else. No chat history.
 3. Check the output exists at the path in `writes`, has the headings or JSON shape the
    prompt asks for, and cites IDs. If not, send it back once with the specific problem.
    On a second failure, stop and report.
@@ -105,7 +108,9 @@ node packages/deck-pipeline/src/cli.mjs export --run runs/{{RUN_SLUG}} --client-
 
 Then run `/remake-deck "{{COMPANY}}" {{CLIENT_SITE}} runs/{{RUN_SLUG}}/11-slides.json SOURCE_SLUG={{RUN_SLUG}}`.
 The remake plan sees the audited content, skips extract and audit, and goes straight to
-design. Check the client-site is private before exporting (see the privacy note in
+design. Give each designer the `visual` skills from `packages/deck-pipeline/skills/`
+(`whole-deck-design`, `visual-storytelling`, `presentation-layout`, `theme-contrast`,
+`image-layout`) alongside its design seed. Check the client-site is private before exporting (see the privacy note in
 `Extract-Source-Deck.md`).
 
 ## Report

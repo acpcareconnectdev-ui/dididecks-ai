@@ -7,6 +7,7 @@ format: json
 reads: [01-company-facts.md, 05-market-size.md, 06-investment-memo.md, 04-competitors.md]
 writes: 07-outline.json
 shared: [evidence-rules, vc-quality-bar, output-rules]
+phase: narrative
 skills: [vc-evidence-rubric]
 version: 1
 origin: "Deck V4 narrative stage (_NARRATIVE_SYSTEM) + DidiDecks VC Evidence Rubric slide roles"

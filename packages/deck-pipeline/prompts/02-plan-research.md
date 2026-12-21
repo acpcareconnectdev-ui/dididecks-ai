@@ -7,6 +7,7 @@ format: json
 reads: [intake, 01-company-facts.md]
 writes: 02-research-plan.json
 shared: [evidence-rules, output-rules]
+phase: research
 skills: [market-sizing]
 version: 1
 origin: "Deck V4 research_planning stage (agenda half) + MemoPop researcher section questions"

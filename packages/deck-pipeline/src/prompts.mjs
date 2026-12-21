@@ -66,12 +66,12 @@ export function fillVariables(text, vars) {
 }
 
 /** Claude's system prompt for a step: its body, then its shared rules, then its skills. */
-export function claudeSystem(step, vars) {
+export function claudeSystem(step, vars, skillNames = step.skills) {
   const parts = [step.body.trim()];
   for (const name of asList(step.shared)) {
     parts.push(readFileSync(join(PROMPTS_DIR, 'shared', `${name}.md`), 'utf8').trim());
   }
-  for (const name of asList(step.skills)) {
+  for (const name of asList(skillNames)) {
     const { body } = parseFrontmatter(readFileSync(join(SKILLS_DIR, name, 'SKILL.md'), 'utf8'));
     parts.push(`# Skill: ${name}\n\n${body.trim()}`);
   }

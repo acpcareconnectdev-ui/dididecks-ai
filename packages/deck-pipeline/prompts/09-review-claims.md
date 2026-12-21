@@ -7,7 +7,7 @@ format: json
 reads: [08-deck-content.md, 01-company-facts.md, 03-research.md, 04-competitors.md, 05-market-size.md]
 writes: 09-claim-review.json
 shared: [evidence-rules, output-rules]
-skills: [vc-evidence-rubric]
+skills: [vc-evidence-rubric, constructive-review]
 version: 1
 origin: "Deck V4 instant_factual_review (REVIEW_PROMPT) + MemoPop fact_checker and attribution_audit"
 ---

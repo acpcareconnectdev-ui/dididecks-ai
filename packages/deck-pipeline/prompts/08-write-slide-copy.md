@@ -7,6 +7,7 @@ format: markdown
 reads: [07-outline.json, 01-company-facts.md, 03-research.md, 04-competitors.md, 05-market-size.md]
 writes: 08-deck-content.md
 shared: [evidence-rules, vc-quality-bar, output-rules]
+phase: narrative
 skills: [vc-evidence-rubric]
 version: 1
 origin: "Deck V4 investor-copywriting stage (_INVESTOR_COPYWRITER_SYSTEM) + the plan's Markdown hand-off"
