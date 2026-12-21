@@ -8,9 +8,12 @@ import { SourceRegistry } from './sources.mjs';
 import { renderSlidesMarkdown } from './render.mjs';
 import { loadSkillCatalog, resolveSkillPlan, skillsForStep } from './skills.mjs';
 import { applyMarketInputs } from './market.mjs';
+import { applyRevision, averageScore, DEFAULT_ROUNDS, knownEvidenceIds, renderScorecard, weakSlides } from './grader.mjs';
 import { decideStage, IDEA_COMPETITOR_BRIEF, IDEA_RESEARCH_BRIEF } from './stage.mjs';
 
 export const STEP_ORDER = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+/** Steps that run inside another step's loop rather than in order (12b inside 12). */
+export const LOOP_STEPS = ['12b'];
 const INTAKE_FILE = '00-intake.json';
 const APPROVAL_FILE = 'SOURCES-APPROVED';
 
@@ -27,9 +30,10 @@ export function slugify(text) {
  * @param {string} [options.from] start at this step
  * @param {boolean} [options.force] redo steps whose outputs already exist
  * @param {boolean} [options.pauseForSources] stop after step 04 until SOURCES-APPROVED exists
+ * @param {number} [options.graderRounds] rewrite rounds in step 12 (overrides the intake; default 2)
  * @param {(line: string) => void} [options.say]
  */
-export async function runPipeline({ runDir, intake, engines, only, from, force = false, pauseForSources = false, say = console.log }) {
+export async function runPipeline({ runDir, intake, engines, only, from, force = false, pauseForSources = false, graderRounds, say = console.log }) {
   mkdirSync(runDir, { recursive: true });
   const steps = loadSteps();
   const intakePath = join(runDir, INTAKE_FILE);
@@ -39,6 +43,7 @@ export async function runPipeline({ runDir, intake, engines, only, from, force =
   }
   if (!existsSync(intakePath)) throw new Error(`No ${INTAKE_FILE} in ${runDir}. Start a run with --company, --website and --source.`);
   const savedIntake = JSON.parse(readFileSync(intakePath, 'utf8'));
+  if (graderRounds !== undefined) savedIntake.grader_rounds = graderRounds;
   const ctx = new RunContext({ runDir, intake: savedIntake, steps, engines, say });
 
   let order = STEP_ORDER;
@@ -310,7 +315,50 @@ const STEP_RUNNERS = {
     return [ctx.write('11-slides.json', deck), ctx.write('11-deck-content-final.md', renderSlidesMarkdown(deck))];
   },
 
+  // The grader loop. Grade every slide; rewrite the weak ones from evidence already in the
+  // run (12b); grade again. Stops when nothing is weak, the score stops improving, or the
+  // round limit (intake.grader_rounds, default 2 rewrites) is reached. Keeps the best deck.
   async '12'(ctx, step) {
-    return [ctx.write(step.writes, await ctx.claude(step))];
+    const reviseStep = ctx.steps['12b'];
+    const maxRevisions = Number(ctx.intake.grader_rounds ?? DEFAULT_ROUNDS);
+    const knownIds = knownEvidenceIds(ctx.runDir);
+    let deck = ctx.readJson('11-slides.json');
+    ctx.write('12-slides-graded.json', deck);
+    const rounds = [];
+    let best = null;
+    for (let round = 1; ; round++) {
+      const grade = await ctx.claudeJson(step);
+      const weak = weakSlides(grade).map((s) => s.slot);
+      const average = averageScore(grade);
+      const entry = { round, average, weak };
+      rounds.push(entry);
+      ctx.say(`    round ${round}: average ${average.toFixed(2)}, weak ${weak.join(', ') || 'none'}`);
+      const improved = !best || average > best.average;
+      if (improved) best = { deck, grade, average };
+      if (weak.length === 0) entry.stopped = 'no weak slides left';
+      else if (!improved) entry.stopped = 'the last rewrite did not raise the score, so the previous version is kept';
+      else if (round > maxRevisions) entry.stopped = `reached the limit of ${maxRevisions} rewrite rounds`;
+      if (entry.stopped) break;
+
+      ctx.write('12-round-grade.json', grade);
+      const revision = await ctx.claudeJson(reviseStep);
+      const result = applyRevision(deck, revision, { sentBack: weak, knownIds });
+      entry.accepted = result.accepted;
+      entry.rejected = result.rejected;
+      for (const r of result.rejected) ctx.say(`    kept slide ${r.slot}: ${r.reason}`);
+      if (result.accepted.length === 0) {
+        entry.stopped = 'no rewrite could be accepted';
+        break;
+      }
+      deck = result.deck;
+      ctx.write('12-slides-graded.json', deck);
+    }
+    const stage = ctx.stagePlan();
+    return [
+      ctx.write('12-slides-graded.json', best.deck),
+      ctx.write('12-deck-content-graded.md', renderSlidesMarkdown(best.deck)),
+      ctx.write('12-scorecard.json', { stage, final: best.grade, rounds }),
+      ctx.write('12-scorecard.md', renderScorecard({ company: ctx.intake.company, grade: best.grade, rounds, stage })),
+    ];
   },
 };

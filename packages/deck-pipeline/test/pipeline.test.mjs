@@ -28,7 +28,7 @@ test('a full mock run writes every step output', async () => {
     '00-intake.json', '00-stage.json', '01-company-facts.md', '02-research-plan.json', '03-research.md', '03-sources.json',
     '04-competitors.md', '04-sources.json', '05-market-size.md', '05-market-size.json', '06-investment-memo.md', '07-outline.json',
     '08-deck-content.md', '09-claim-review.json', '10-public-verification.json', '11-slides.json',
-    '11-deck-content-final.md', '12-scorecard.md', 'run-log.json',
+    '11-deck-content-final.md', '12-scorecard.md', '12-scorecard.json', '12-slides-graded.json', '12-deck-content-graded.md', 'run-log.json',
   ]) {
     assert.ok(existsSync(join(runDir, file)), `missing ${file}`);
   }
