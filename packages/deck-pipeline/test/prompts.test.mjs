@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { claudeSystem, loadSteps, parseFrontmatter, perplexitySystem, PROMPTS_DIR, SKILLS_DIR } from '../src/prompts.mjs';
-import { STEP_ORDER } from '../src/run.mjs';
+import { LOOP_STEPS, STEP_ORDER } from '../src/run.mjs';
 
 const steps = loadSteps();
 
-test('every step 01-12 has a prompt file with a complete header', () => {
-  assert.deepEqual(Object.keys(steps).sort(), STEP_ORDER);
+test('every step 01-12 and loop step 12b has a prompt file with a complete header', () => {
+  assert.deepEqual(Object.keys(steps).sort(), [...STEP_ORDER, ...LOOP_STEPS].sort());
   for (const step of Object.values(steps)) {
     for (const key of ['step', 'name', 'title', 'engine', 'format', 'reads', 'writes', 'version', 'origin']) {
       assert.ok(step[key] !== undefined && step[key] !== '', `${step.file} is missing "${key}"`);

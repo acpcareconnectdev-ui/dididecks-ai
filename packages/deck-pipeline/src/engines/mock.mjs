@@ -2,7 +2,7 @@
 // each step so the whole pipeline can be run and tested without API keys or cost.
 // `--mock` on the command line uses these; the output is obviously fake.
 function stepOf(system) {
-  return system.match(/# Step (\d\d)/)?.[1];
+  return system.match(/# Step (\d\d[a-z]?)/)?.[1];
 }
 
 const CLAUDE_OUTPUTS = {
@@ -39,7 +39,27 @@ const CLAUDE_OUTPUTS = {
     changes: [],
     questions_for_founder: ['What is monthly revenue?'],
   }),
-  '12': `# Scorecard: Mock Co\n\nAdvisory only. This does not block publication.\n\n## Scores\n| # | Question | Slide | Score (0-3) | Why |\n|---|---|---|---|---|\n| 5 | Traction | 02 | 2 | No period |\n\n## Distinctions kept or blurred\n- Kept\n\n## Top three improvements\n1. Add revenue\n\n## Questions for the founder\n- Revenue?`,
+  // The grader: the first grade finds slide 02 weak, later grades find nothing weak.
+  '12': (round) =>
+    JSON.stringify({
+      rubric: 'traction',
+      questions: [{ n: 5, question: 'Traction', slot: '02', score: round === 1 ? 1 : 3, why: round === 1 ? 'No period' : 'Dated' }],
+      slides: [
+        { slot: '01', score: 2, weak: false, problems: [], fix: null, evidence_to_use: [], fixable: true },
+        round === 1
+          ? { slot: '02', score: 1, weak: true, problems: ['No period on the metric'], fix: 'Say when the 40 clinics were counted', evidence_to_use: ['F2'], fixable: true }
+          : { slot: '02', score: 3, weak: false, problems: [], fix: null, evidence_to_use: [], fixable: true },
+      ],
+      distinctions_blurred: [],
+      top_improvements: ['Add revenue', 'Add retention', 'Add the ask'],
+      questions_for_founder: ['What is monthly revenue?'],
+      overall: 'Mock grade.',
+    }),
+  '12b': JSON.stringify({
+    slides: [{ slot: '02', title: 'Traction', role: 'traction', blocks: [{ type: 'stat', text: '40', sub: 'paying clinics, 2024' }], data: [], images: [], flags: [], citations: [{ n: 1, id: 'F2', label: 'Company material, slide 4', url: null }] }],
+    changes: [{ slot: '02', what: 'Added the year to the clinic count', why: 'No period on the metric' }],
+    questions_for_founder: ['When were the 40 clinics counted?'],
+  }),
 };
 
 export function createMockClaude() {
@@ -51,7 +71,8 @@ export function createMockClaude() {
     async complete({ system, content }) {
       const step = stepOf(system);
       calls.push({ step, system, content });
-      const text = CLAUDE_OUTPUTS[step];
+      const output = CLAUDE_OUTPUTS[step];
+      const text = typeof output === 'function' ? output(calls.filter((c) => c.step === step).length) : output;
       if (!text) throw new Error(`Mock Claude has no output for step ${step}`);
       return { text, model: 'mock', usage: {} };
     },

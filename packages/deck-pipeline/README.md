@@ -40,7 +40,7 @@ Everything below now runs here without V4's servers, database or code.
 | MemoPop competitive researcher and evaluator | Competitors, with name disambiguation | Step `04-research-competitors` |
 | MemoPop `fact_verifier` and `fact_corrector` | Re-check claims on the live web, then fix them | Steps `10-verify-public-claims`, `11-apply-corrections` |
 | MemoPop halt before the writer | A person approves sources | `--pause-for-sources` |
-| DidiDecks VC Evidence Rubric and evaluator spec | Advisory scoring | Step `12-score-deck` |
+| DidiDecks VC Evidence Rubric and evaluator spec | Advisory scoring, then the grader loop | Steps `12-score-deck` and `12b-revise-weak-slides` |
 | Chat prompts (Michael's and Andrea's) | Lived only in chat history | Captured by a hook, promoted with `/promote-prompts` (see `captured/README.md`) |
 
 What did **not** come over: V4's servers, database, queue, cost accounting, HTML
@@ -65,7 +65,7 @@ file to the next. Nobody relies on chat history; each step reads files and write
 | 09 | Check every claim against its evidence | Claude | copy and evidence | `09-claim-review.json`: problems and exact fixes |
 | 10 | Re-check public claims on the live web | Perplexity | the claims to re-check | `10-public-verification.json` |
 | 11 | Apply the corrections | Claude | copy, review, verification | `11-slides.json` (DidiDecks' slides.json shape) and `11-deck-content-final.md` |
-| 12 | Score the deck against the VC rubric | Claude | final content, memo | `12-scorecard.md` (advisory, never blocks) |
+| 12 | Grade every slide, rewrite the weak ones (12b), grade again | Claude | final content, stage, facts, memo, market | `12-slides-graded.json`, `12-deck-content-graded.md`, `12-scorecard.md` (advisory, never blocks) |
 
 After step 11 the content is in the same shape as an extracted source deck.
 `deck-pipeline export` (step 13) copies it into a client-site, and `/remake-deck` then
@@ -87,7 +87,11 @@ skips extraction and goes straight to design, so the shell can play it.
    from similarly named companies when finding competitors.
 5. **Research is reviewed twice:** once against the evidence it cites (step 09) and once
    against the live web (step 10).
-6. **The scorecard advises, it doesn't gate.** The person running the deck decides.
+6. **The grader improves, it doesn't gate.** Step 12 grades every slide against the
+   rubric for the company's stage (traction or idea) and sends weak slides to step 12b to
+   be rewritten, up to two rounds (`--grader-rounds`). The code rejects any rewrite that
+   cites evidence the run doesn't have, so a slide can get clearer but never gains
+   invented proof. It keeps the best-scoring version. The person running the deck decides.
 7. **Idea-stage companies get their own path.** Most companies here are too small or too
    early to be on the web. Step 01 decides the stage and the public footprint and saves it
    to `00-stage.json`. Idea and pre-launch companies take the idea path: research covers

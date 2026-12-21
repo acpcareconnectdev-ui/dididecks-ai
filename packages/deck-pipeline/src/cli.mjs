@@ -34,6 +34,8 @@ Options:
   --only <steps>          Run only these steps, e.g. --only 03,04
   --from <step>           Start at this step, e.g. --from 05
   --force                 Redo steps even if their output files exist
+  --grader-rounds <n>     How many times step 12 may send weak slides back to be rewritten
+                          (default 2; 0 grades without rewriting)
   --pause-for-sources     Stop after step 04 so a person can approve the sources
   --mock                  Use offline stand-ins instead of Claude and Perplexity (no keys, no cost)
   -h, --help              Show this help
@@ -57,6 +59,7 @@ async function main(argv) {
       source: { type: 'string', multiple: true },
       audience: { type: 'string', default: 'seed-vc' },
       stage: { type: 'string' },
+      'grader-rounds': { type: 'string' },
       notes: { type: 'string' },
       run: { type: 'string' },
       only: { type: 'string' },
@@ -116,9 +119,10 @@ async function main(argv) {
     from: values.from?.padStart(2, '0'),
     force: values.force,
     pauseForSources: values['pause-for-sources'],
+    graderRounds: values['grader-rounds'] === undefined ? undefined : Number(values['grader-rounds']),
   });
   if (!result.paused) {
-    console.log(`\nDone. Read ${join(runDir, '11-deck-content-final.md')} and ${join(runDir, '12-scorecard.md')}.`);
+    console.log(`\nDone. Read ${join(runDir, '12-deck-content-graded.md')} and ${join(runDir, '12-scorecard.md')}.`);
     console.log(`Design it: deck-pipeline export --run ${runDir} --client-site client-sites/<name>`);
   }
   return 0;
@@ -135,7 +139,7 @@ function exportCommand(values) {
   for (const path of written) console.log(`  ${path}`);
   console.log(`\nClient-site repos must be private: this content is committed there.`);
   console.log(`Next, in Claude Code at the repo root:`);
-  console.log(`  /remake-deck "<Company>" ${values['client-site']} ${resolve(values.run, '11-slides.json')} SOURCE_SLUG=${sourceSlug}`);
+  console.log(`  /remake-deck "<Company>" ${values['client-site']} ${resolve(values.run, existsSync(resolve(values.run, '12-slides-graded.json')) ? '12-slides-graded.json' : '11-slides.json')} SOURCE_SLUG=${sourceSlug}`);
   console.log(`The remake plan sees the audited content and goes straight to design.`);
   return 0;
 }

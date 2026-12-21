@@ -74,6 +74,16 @@ finding the IDs the step names and keep the URL, title and date of each source i
 If `PERPLEXITY_API_KEY` is set and Node is available, you may instead run that one step
 with the program (`node packages/deck-pipeline/src/cli.mjs run ... --only 03`).
 
+## The grader loop
+
+Step 12 copies `11-slides.json` to `12-slides-graded.json` and grades every slide (JSON).
+While any slide is weak (score below 2) and fixable, write the grade to
+`12-round-grade.json`, run `12b-revise-weak-slides.md`, and put each rewritten slide into
+`12-slides-graded.json` only if it cites IDs that exist in the run's facts, sources and
+market files. Grade again. Stop when nothing is weak, the average score stops rising (keep
+the better version), or after two rewrites. Write `12-scorecard.json`, `12-scorecard.md`
+(with a table of rounds) and `12-deck-content-graded.md`.
+
 ## The idea path
 
 Most companies that come through here are tiny, not launched, or only an idea, so a web
@@ -106,7 +116,7 @@ footprint). After step 01, write `00-stage.json` with `stage`, `footprint` and `
 | 09 | `09-review-claims.md` | |
 | 10 | `10-verify-public-claims.md` | |
 | 11 | `11-apply-corrections.md` | `11-slides.json` parses |
-| 12 | `12-score-deck.md` | Advisory, never blocks |
+| 12 | `12-score-deck.md`, looping with `12b-revise-weak-slides.md` | Advisory, never blocks. See "The grader loop" |
 | 13 | Hand-off (if `CLIENT_SITE`) | see below |
 
 ## Step 13: Hand-off to design
@@ -118,11 +128,11 @@ an extracted, audited source deck lives (`SOURCE_SLUG = RUN_SLUG` unless `--slug
 node packages/deck-pipeline/src/cli.mjs export --run runs/{{RUN_SLUG}} --client-site {{CLIENT_SITE}}
 ```
 
-- `11-slides.json` → `{{CLIENT_SITE}}/src/content/source-decks/{{RUN_SLUG}}/slides.json`
-- `11-deck-content-final.md` → `{{CLIENT_SITE}}/context-v/narratives/Source-Deck-Extraction--{{RUN_SLUG}}.md`, with a provenance section that records the prompt versions and an audit PASS from steps 09-11
+- `12-slides-graded.json` (or `11-slides.json` if step 12 hasn't run) → `{{CLIENT_SITE}}/src/content/source-decks/{{RUN_SLUG}}/slides.json`
+- `12-deck-content-graded.md` (or `11-deck-content-final.md`) → `{{CLIENT_SITE}}/context-v/narratives/Source-Deck-Extraction--{{RUN_SLUG}}.md`, with a provenance section that records the prompt versions and an audit PASS from steps 09-11
 - `05-market-size.md`, `06-investment-memo.md`, `12-scorecard.md` → `{{CLIENT_SITE}}/context-v/narratives/` (internal, for the operator)
 
-Then run `/remake-deck "{{COMPANY}}" {{CLIENT_SITE}} runs/{{RUN_SLUG}}/11-slides.json SOURCE_SLUG={{RUN_SLUG}}`.
+Then run `/remake-deck "{{COMPANY}}" {{CLIENT_SITE}} runs/{{RUN_SLUG}}/12-slides-graded.json SOURCE_SLUG={{RUN_SLUG}}`.
 The remake plan sees the audited content, skips extract and audit, and goes straight to
 design. Give each designer the `visual` skills from `packages/deck-pipeline/skills/`
 (`whole-deck-design`, `visual-storytelling`, `presentation-layout`, `theme-contrast`,

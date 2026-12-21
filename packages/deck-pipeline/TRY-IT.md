@@ -66,8 +66,8 @@ A full run makes roughly 10 Claude calls and 10 to 15 Perplexity calls.
 |---|---|
 | `05-market-size.md` | Would an investor accept these numbers? Is every input sourced? |
 | `06-investment-memo.md` | Is the thesis right? Are the objections the ones a partner would raise? |
-| `11-deck-content-final.md` | Is the slide copy deck-ready? Does every claim carry a source? |
-| `12-scorecard.md` | Do you agree with the scores and the top three improvements? |
+| `12-deck-content-graded.md` | Is the slide copy deck-ready? Does every claim carry a source? (`11-deck-content-final.md` is the version before the grader rewrote weak slides.) |
+| `12-scorecard.md` | Do you agree with the scores, the top three improvements, and what the grader loop changed? |
 
 `09-claim-review.json` and `10-public-verification.json` show what the fact check caught.
 

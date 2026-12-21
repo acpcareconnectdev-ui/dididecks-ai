@@ -32,11 +32,11 @@ function unquote(v) {
   return v.replace(/^["']|["']$/g, '');
 }
 
-/** All step prompts, keyed by their two-digit step number. */
+/** All step prompts, keyed by their step number (`01`...`12`, and loop steps such as `12b`). */
 export function loadSteps() {
   const steps = {};
   for (const file of readdirSync(PROMPTS_DIR).sort()) {
-    if (!/^\d\d-.*\.md$/.test(file)) continue;
+    if (!/^\d\d[a-z]?-.*\.md$/.test(file)) continue;
     const { meta, body } = parseFrontmatter(readFileSync(join(PROMPTS_DIR, file), 'utf8'));
     steps[meta.step] = { ...meta, file, body };
   }
