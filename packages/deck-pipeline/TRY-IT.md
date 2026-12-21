@@ -35,7 +35,7 @@ export PERPLEXITY_API_KEY=...
 export CENSUS_API_KEY=...           # optional, free: US business counts for market sizing
 
 pnpm research-deck --company "EventCut" --website https://eventcut.ai \
-  --source client-sites/eventcut-ai/inputs/<deck>.pdf --pause-for-sources
+  --source client-sites/eventcut-ai/inputs/<deck>.pdf --checkpoints all
 ```
 
 Pick a deck you have already remade by hand, so you have something to compare against.
@@ -43,10 +43,11 @@ A deck PDF works directly; an existing `Source-Deck-Extraction--<slug>.md` plus 
 `slides.json` works too (pass both with `--source`). Founder notes in a `.md` file work
 when there is no deck.
 
-With `--pause-for-sources` it stops after the research. Open
-`runs/eventcut-investor/SOURCES-TO-APPROVE.md`, delete weak sources from the two
-`*-sources.json` files if you want, create an empty `SOURCES-APPROVED` file in the run
-folder, and run the same command again to finish. Leave the flag off to run straight through.
+With `--checkpoints all` it stops three times for the founder: after the facts and stage,
+after the research, and after the story outline. Each time, open the `*-TO-APPROVE.md` page
+in `runs/eventcut-investor/`, edit the output or write direction in the matching
+`*-NOTES.md` if you want, create the matching `*-APPROVED` file, and run the same command
+again. Leave the flag off to run straight through.
 
 **Just an idea, or not launched yet?** That is the usual case, and it works. Pass the
 founder's notes and `--stage idea` (no `--website` needed):

@@ -1,6 +1,6 @@
 ---
 description: Research a company and write a VC-grade investor deck from its own material, with every claim sourced and checked
-argument-hint: <Company> <website> <source path(s)> [CLIENT_SITE=client-sites/<slug>] [AUDIENCE=seed-vc] [PAUSE_FOR_SOURCES=false]
+argument-hint: <Company> <website> <source path(s)> [CLIENT_SITE=client-sites/<slug>] [AUDIENCE=seed-vc] [CHECKPOINTS=facts,sources,story|all]
 ---
 
 Read `packages/deck-pipeline/README.md`, then read

@@ -38,7 +38,10 @@ Options:
                           at a private client-site folder to keep it with the client.
   --grader-rounds <n>     How many times step 12 may send weak slides back to be rewritten
                           (default 2; 0 grades without rewriting)
-  --pause-for-sources     Stop after step 04 so a person can approve the sources
+  --checkpoints <list>    Stop for the founder at: facts (after 01), sources (after 04),
+                          story (after 07), or all. Each stop writes <NAME>-TO-APPROVE.md;
+                          the founder may write <NAME>-NOTES.md, then creates <NAME>-APPROVED.
+  --pause-for-sources     Same as --checkpoints sources
   --mock                  Use offline stand-ins instead of Claude and Perplexity (no keys, no cost)
   -h, --help              Show this help
 
@@ -70,6 +73,7 @@ async function main(argv) {
       from: { type: 'string' },
       force: { type: 'boolean', default: false },
       'pause-for-sources': { type: 'boolean', default: false },
+      checkpoints: { type: 'string' },
       mock: { type: 'boolean', default: false },
       'client-site': { type: 'string' },
       slug: { type: 'string' },
@@ -123,6 +127,7 @@ async function main(argv) {
     from: values.from?.padStart(2, '0'),
     force: values.force,
     pauseForSources: values['pause-for-sources'],
+    checkpoints: values.checkpoints,
     memoryDir: values.memory ? resolve(values.memory) : undefined,
     graderRounds: values['grader-rounds'] === undefined ? undefined : Number(values['grader-rounds']),
   });

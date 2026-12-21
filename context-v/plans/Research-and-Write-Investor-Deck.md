@@ -50,7 +50,8 @@ run by the program in that package, so a chat session and the product do the sam
 | `RUN_DIR` | no | `runs/<RUN_SLUG>/` (gitignored) | Where every step writes its output |
 | `CLIENT_SITE` | no | | If set, step 13 copies the result into this client-site for `/remake-deck` |
 | `AUDIENCE` | no | `seed-vc` | Who the deck is for (angel, seed-vc, series-a-vc, ic) |
-| `PAUSE_FOR_SOURCES` | no | `false` | Stop after step 04 so a person can strike weak sources |
+| `PAUSE_FOR_SOURCES` | no | `false` | Same as `CHECKPOINTS=sources` |
+| `CHECKPOINTS` | no | none | Founder checkpoints to stop at: `facts` (after 01), `sources` (after 04), `story` (after 07), or `all` |
 
 ## Your role
 
@@ -73,6 +74,14 @@ finding the IDs the step names and keep the URL, title and date of each source i
 `03-sources.json` (`[{"id":"R1","url":"...","title":"...","date":"...","question":"Q1"}]`).
 If `PERPLEXITY_API_KEY` is set and Node is available, you may instead run that one step
 with the program (`node packages/deck-pipeline/src/cli.mjs run ... --only 03`).
+
+## Founder checkpoints
+
+At each enabled checkpoint, stop after its step and write `<NAME>-TO-APPROVE.md` (facts and
+stage; sources; or the outline's thesis, slide table and questions). Wait for the founder.
+They may edit the step's output, write direction in `<NAME>-NOTES.md`, and then create
+`<NAME>-APPROVED`. Every later Claude step receives the notes inside `<founder-direction>`.
+Don't stop anywhere else: the founder's time goes on judgment, not on checking copy.
 
 ## Company memory
 
@@ -116,7 +125,7 @@ footprint). After step 01, write `00-stage.json` with `stage`, `footprint` and `
 | 02 | `02-plan-research.md` | Questions contain no company name, customer names or private numbers |
 | 03 | `03-research-market.md` (once per question) | Every finding has a URL |
 | 04 | `04-research-competitors.md` | The company itself isn't listed |
-| | Pause if `PAUSE_FOR_SOURCES` | A person deletes weak sources from `03-sources.json` |
+| | Checkpoint `sources` if enabled | A person deletes weak sources from `03-sources.json` |
 | 04b | `04b-look-up-official-data.md` | Lookups name industries, places and indicators only. In Claude Code, run it with the program (`node packages/deck-pipeline/src/cli.mjs run --run runs/{{RUN_SLUG}} --only 04b`) or fetch each API URL yourself and number the figures `S1`... A lookup that fails is skipped |
 | 05 | `05-size-market.md` | No figure without IDs; no SOM, no forecast |
 | 06 | `06-write-investment-memo.md` | Every section cites IDs or says "Not evidenced" |
