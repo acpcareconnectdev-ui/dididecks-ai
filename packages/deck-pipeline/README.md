@@ -111,7 +111,13 @@ skips extraction and goes straight to design, so the shell can play it.
    edit the output, write direction in `<NAME>-NOTES.md` (later steps follow it where the
    evidence allows), and approve with `<NAME>-APPROVED`. Copy, checks and grading run on
    their own.
-10. **Skills fit the company.** Every company gets the core skills; a SaaS, marketplace,
+10. **What investors did teaches the next deck.** `deck-pipeline outcome --run runs/<slug>
+    --result meeting|pass|no-reply|term-sheet --reason "..."` records each response.
+    `runs/_learning/LESSONS.md` compares the grader's scores on decks that got meetings with
+    decks that didn't, per rubric question, and lists investors' reasons. The grader reads
+    it as advisory context, and `/promote-prompts` proposes rubric changes from it for a
+    person to accept. With fewer than three decks on each side it says so.
+11. **Skills fit the company.** Every company gets the core skills; a SaaS, marketplace,
    fintech, hardware or biotech company also gets its sector skill. See
    [`skills/README.md`](skills/README.md).
 
@@ -205,6 +211,7 @@ Keys come from the environment it starts in. Runs go to `runs/` (or `DECK_PIPELI
 | `list_founder_questions` | Open and answered questions in the company memory |
 | `answer_founder_questions` | Saves the founder's answers for the next run |
 | `approve_checkpoint` | Continues a run paused at a founder checkpoint, with optional notes |
+| `record_deck_outcome` | Records what an investor did with a deck and rebuilds the lessons |
 
 ## Adding to the memory
 

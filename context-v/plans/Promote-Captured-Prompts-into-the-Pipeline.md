@@ -53,6 +53,12 @@ You don't change any step without showing the person what changed and why.
   in `captured/local/.last-promoted` if it exists.
 - Read `packages/deck-pipeline/README.md`, `prompts/`, `skills/README.md` and
   `captured/README.md` ("Promoted" list) so you know what the pipeline already says.
+- Read `runs/_learning/LESSONS.md` if it exists (run `pnpm research-deck learn` first).
+  A question marked "Enough data: yes" with a large gap, or an investor reason that
+  repeats, is a candidate change to the grader rubric (`prompts/12-score-deck.md`) or the
+  story step (`prompts/07-outline-story.md`). Treat it like a captured prompt: propose the
+  change, cite the outcomes behind it, and let a person decide. Never paste investor
+  names or company details into a prompt.
 
 ## Step 2: Sort each prompt
 
