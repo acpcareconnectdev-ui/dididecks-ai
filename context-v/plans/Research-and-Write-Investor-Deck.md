@@ -109,6 +109,7 @@ footprint). After step 01, write `00-stage.json` with `stage`, `footprint` and `
 | 03 | `03-research-market.md` (once per question) | Every finding has a URL |
 | 04 | `04-research-competitors.md` | The company itself isn't listed |
 | | Pause if `PAUSE_FOR_SOURCES` | A person deletes weak sources from `03-sources.json` |
+| 04b | `04b-look-up-official-data.md` | Lookups name industries, places and indicators only. In Claude Code, run it with the program (`node packages/deck-pipeline/src/cli.mjs run --run runs/{{RUN_SLUG}} --only 04b`) or fetch each API URL yourself and number the figures `S1`... A lookup that fails is skipped |
 | 05 | `05-size-market.md` | No figure without IDs; no SOM, no forecast |
 | 06 | `06-write-investment-memo.md` | Every section cites IDs or says "Not evidenced" |
 | 07 | `07-outline-story.md` | No standard slide invented without evidence |

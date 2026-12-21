@@ -9,9 +9,10 @@ import { renderSlidesMarkdown } from './render.mjs';
 import { loadSkillCatalog, resolveSkillPlan, skillsForStep } from './skills.mjs';
 import { applyMarketInputs } from './market.mjs';
 import { applyRevision, averageScore, DEFAULT_ROUNDS, knownEvidenceIds, renderScorecard, weakSlides } from './grader.mjs';
+import { renderFindings, runLookups, toolMenu, fetchJson as defaultFetchJson } from './tools/index.mjs';
 import { decideStage, IDEA_COMPETITOR_BRIEF, IDEA_RESEARCH_BRIEF } from './stage.mjs';
 
-export const STEP_ORDER = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+export const STEP_ORDER = ['01', '02', '03', '04', '04b', '05', '06', '07', '08', '09', '10', '11', '12'];
 /** Steps that run inside another step's loop rather than in order (12b inside 12). */
 export const LOOP_STEPS = ['12b'];
 const INTAKE_FILE = '00-intake.json';
@@ -167,7 +168,7 @@ class RunContext {
     if (extraText) content.push({ type: 'text', text: extraText });
     content.push({ type: 'text', text: `Do step ${step.step} (${step.title}) now. Return only the output it asks for.` });
     const extraShared = step.step !== '01' && this.isIdeaPath() ? ['idea-stage'] : [];
-    const system = claudeSystem(step, { ...this.vars, STAGE: this.stagePlan().stage }, this.skillsFor(step), extraShared);
+    const system = claudeSystem(step, { ...this.vars, STAGE: this.stagePlan().stage, TOOL_MENU: toolMenu() }, this.skillsFor(step), extraShared);
     const { text } = await this.engines.claude.complete({ system, content });
     return text;
   }
@@ -260,6 +261,16 @@ const STEP_RUNNERS = {
       ctx.write('04-competitors.md', `# Competitors and substitutes: ${ctx.intake.company}\n\nSources, with URLs and dates, are in 04-sources.json.\n\n${body}`),
       ctx.write('04-sources.json', registry.list),
     ];
+  },
+
+  // Data tools: Claude picks official-statistics lookups, the runner calls the APIs.
+  async '04b'(ctx, step) {
+    const plan = await ctx.claudeJson(step);
+    const lookups = Array.isArray(plan.lookups) ? plan.lookups.slice(0, 6) : [];
+    const fetchJson = ctx.engines.fetchJson ?? defaultFetchJson;
+    const result = await runLookups(lookups, { fetchJson, env: ctx.engines.env ?? process.env, say: ctx.say });
+    const data = { lookups, not_covered: plan.not_covered ?? null, ...result };
+    return [ctx.write('04b-data.md', renderFindings(result)), ctx.write('04b-data.json', data)];
   },
 
   async '05'(ctx, step) {

@@ -4,7 +4,7 @@ name: apply-corrections
 title: "Apply the corrections and produce the final content"
 engine: claude
 format: json
-reads: [08-deck-content.md, 09-claim-review.json, 10-public-verification.json, 07-outline.json, 01-company-facts.md, 03-sources.json, 04-sources.json]
+reads: [08-deck-content.md, 09-claim-review.json, 10-public-verification.json, 07-outline.json, 01-company-facts.md, 03-sources.json, 04-sources.json, 04b-data.json]
 writes: [11-slides.json, 11-deck-content-final.md]
 shared: [evidence-rules, output-rules]
 skills: []

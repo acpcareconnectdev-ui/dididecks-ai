@@ -4,11 +4,11 @@ name: size-market
 title: "Size the market the way investors accept"
 engine: claude
 format: markdown
-reads: [01-company-facts.md, 03-research.md, 04-competitors.md]
+reads: [01-company-facts.md, 03-research.md, 04-competitors.md, 04b-data.md]
 writes: [05-market-size.md, 05-market-size.json]
 shared: [evidence-rules, output-rules]
 skills: [market-sizing]
-version: 2
+version: 3
 origin: "Deck V4 market-sizing skill (PR 58) + methods/vc-market-sizing.md"
 ---
 # Step 05: Size the market the way investors accept
@@ -24,6 +24,7 @@ You may do arithmetic on them; every result is a derived figure (`D1`, `D2`, ...
 - `01-company-facts.md`
 - `03-research.md` (findings `R1`...)
 - `04-competitors.md` (competitors `C1`..., often the only public source of a list price)
+- `04b-data.md` (official statistics `S1`..., looked up directly; the best buyer counts), if present
 
 ## Method
 
@@ -31,6 +32,7 @@ You may do arithmetic on them; every result is a derived figure (`D1`, `D2`, ...
 2. Find the best published market estimate in the research. Record publisher, year,
    geography, definition and unit. Label it "published market estimate", never "TAM".
 3. Choose the inputs for a bottom-up figure only if you have both a sourced buyer count
+   (prefer an `S` count from `04b-data.md` over an `R` count quoted by a web page)
    and a sourced price (the founder's price, labelled "founder input", or a competitor's
    list price, labelled with its ID). **Don't multiply them yourself.** List them in the
    `market-inputs` block at the end; the app does the arithmetic, names the result `D1`,

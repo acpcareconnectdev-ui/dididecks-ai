@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runPipeline, scrubQuestion } from '../src/run.mjs';
-import { createMockClaude, createMockPerplexity } from '../src/engines/mock.mjs';
+import { createMockClaude, createMockPerplexity, mockFetchJson, MOCK_ENV } from '../src/engines/mock.mjs';
 import { SourceRegistry } from '../src/sources.mjs';
 import { sourcesFrom } from '../src/engines/perplexity.mjs';
 import { parseJsonLoose } from '../src/json.mjs';
@@ -13,7 +13,7 @@ function setup() {
   const dir = mkdtempSync(join(tmpdir(), 'deck-pipeline-'));
   const source = join(dir, 'notes.md');
   writeFileSync(source, '# Mock Co\nFounded 2022. 40 paying clinics.');
-  const engines = { claude: createMockClaude(), perplexity: createMockPerplexity() };
+  const engines = { claude: createMockClaude(), perplexity: createMockPerplexity(), fetchJson: mockFetchJson, env: MOCK_ENV };
   const intake = { company: 'Mock Co', website: 'https://mock.example', sources: [source], audience: 'seed-vc' };
   return { runDir: join(dir, 'run'), engines, intake };
 }
@@ -26,7 +26,7 @@ test('a full mock run writes every step output', async () => {
   assert.equal(result.paused, false);
   for (const file of [
     '00-intake.json', '00-stage.json', '01-company-facts.md', '02-research-plan.json', '03-research.md', '03-sources.json',
-    '04-competitors.md', '04-sources.json', '05-market-size.md', '05-market-size.json', '06-investment-memo.md', '07-outline.json',
+    '04-competitors.md', '04-sources.json', '04b-data.md', '04b-data.json', '05-market-size.md', '05-market-size.json', '06-investment-memo.md', '07-outline.json',
     '08-deck-content.md', '09-claim-review.json', '10-public-verification.json', '11-slides.json',
     '11-deck-content-final.md', '12-scorecard.md', '12-scorecard.json', '12-slides-graded.json', '12-deck-content-graded.md', 'run-log.json',
   ]) {
@@ -36,9 +36,9 @@ test('a full mock run writes every step output', async () => {
   assert.equal(deck.company, 'Mock Co');
   assert.equal(deck.slide_count, 2);
   const log = JSON.parse(readFileSync(join(runDir, 'run-log.json'), 'utf8'));
-  assert.equal(log.length, 12);
+  assert.equal(log.length, 13);
   const intakeSaved = JSON.parse(readFileSync(join(runDir, '00-intake.json'), 'utf8'));
-  assert.equal(intakeSaved.prompt_versions['05'], 'size-market@v2');
+  assert.equal(intakeSaved.prompt_versions['05'], 'size-market@v3');
   assert.equal(intakeSaved.prompt_versions['01'], 'understand-source@v2');
 });
 

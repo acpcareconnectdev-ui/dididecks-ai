@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { applyRevision, averageScore, citedIds, weakSlides } from '../src/grader.mjs';
 import { runPipeline } from '../src/run.mjs';
-import { createMockClaude, createMockPerplexity } from '../src/engines/mock.mjs';
+import { createMockClaude, createMockPerplexity, mockFetchJson, MOCK_ENV } from '../src/engines/mock.mjs';
 
 const deck = {
   company: 'Mock Co',
@@ -62,7 +62,7 @@ function setup() {
   writeFileSync(source, 'Mock Co. 40 paying clinics.');
   return {
     runDir: join(dir, 'run'),
-    engines: { claude: createMockClaude(), perplexity: createMockPerplexity() },
+    engines: { claude: createMockClaude(), perplexity: createMockPerplexity(), fetchJson: mockFetchJson, env: MOCK_ENV },
     intake: { company: 'Mock Co', website: 'https://mock.example', sources: [source] },
   };
 }

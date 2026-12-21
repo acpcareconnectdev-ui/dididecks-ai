@@ -8,9 +8,9 @@ import { join } from 'node:path';
 export const DEFAULT_ROUNDS = 2;
 export const WEAK_BELOW = 2;
 
-const ID_PATTERN = /\b[FRCD]\d+\b/g;
+const ID_PATTERN = /\b[FRCDS]\d+\b/g;
 
-/** Every evidence ID the run's files define: F from the facts, R/C from sources, D from the market size. */
+/** Every evidence ID the run's files define: F facts, R/C sources, S official statistics, D market size. */
 export function knownEvidenceIds(runDir) {
   const ids = new Set();
   const grab = (file) => {
@@ -18,7 +18,7 @@ export function knownEvidenceIds(runDir) {
     if (!existsSync(path)) return;
     for (const id of readFileSync(path, 'utf8').match(ID_PATTERN) ?? []) ids.add(id);
   };
-  for (const file of ['01-company-facts.md', '03-sources.json', '04-sources.json', '05-market-size.md', '05-market-size.json']) grab(file);
+  for (const file of ['01-company-facts.md', '03-sources.json', '04-sources.json', '04b-data.json', '05-market-size.md', '05-market-size.json']) grab(file);
   return ids;
 }
 

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { decideStage, parseStageSection, tractionFactCount } from '../src/stage.mjs';
 import { runPipeline } from '../src/run.mjs';
-import { createMockClaude, createMockPerplexity } from '../src/engines/mock.mjs';
+import { createMockClaude, createMockPerplexity, mockFetchJson, MOCK_ENV } from '../src/engines/mock.mjs';
 
 const IDEA_FACTS = `# Company facts: Tiny Co
 
@@ -47,7 +47,7 @@ test('an idea-stage run researches the world around the company, not the company
   const dir = mkdtempSync(join(tmpdir(), 'deck-pipeline-idea-'));
   const source = join(dir, 'notes.md');
   writeFileSync(source, 'Tiny Co: an idea for dog walkers.');
-  const engines = { claude: createMockClaude(), perplexity: createMockPerplexity() };
+  const engines = { claude: createMockClaude(), perplexity: createMockPerplexity(), fetchJson: mockFetchJson, env: MOCK_ENV };
   const runDir = join(dir, 'run');
   const intake = { company: 'Tiny Co', website: null, sources: [source], audience: 'angel', stage: 'idea' };
   await runPipeline({ runDir, intake, engines, only: ['01', '02', '03', '04', '05', '06'], say: () => {} });
@@ -73,7 +73,7 @@ test('a company with traction keeps the usual path', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'deck-pipeline-traction-'));
   const source = join(dir, 'notes.md');
   writeFileSync(source, 'Mock Co. 40 paying clinics.');
-  const engines = { claude: createMockClaude(), perplexity: createMockPerplexity() };
+  const engines = { claude: createMockClaude(), perplexity: createMockPerplexity(), fetchJson: mockFetchJson, env: MOCK_ENV };
   const runDir = join(dir, 'run');
   await runPipeline({ runDir, intake: { company: 'Mock Co', website: 'https://mock.example', sources: [source] }, engines, only: ['01', '04', '06'], say: () => {} });
   assert.equal(JSON.parse(readFileSync(join(runDir, '00-stage.json'), 'utf8')).path, 'traction');
