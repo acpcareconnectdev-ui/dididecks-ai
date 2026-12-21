@@ -10,6 +10,7 @@ import { loadSkillCatalog, resolveSkillPlan, skillsForStep } from './skills.mjs'
 import { applyMarketInputs } from './market.mjs';
 import { applyRevision, averageScore, DEFAULT_ROUNDS, knownEvidenceIds, renderScorecard, weakSlides } from './grader.mjs';
 import { renderFindings, runLookups, toolMenu, fetchJson as defaultFetchJson } from './tools/index.mjs';
+import { defaultMemoryDir, memoryForStep01, rememberRun } from './memory.mjs';
 import { decideStage, IDEA_COMPETITOR_BRIEF, IDEA_RESEARCH_BRIEF } from './stage.mjs';
 
 export const STEP_ORDER = ['01', '02', '03', '04', '04b', '05', '06', '07', '08', '09', '10', '11', '12'];
@@ -31,15 +32,16 @@ export function slugify(text) {
  * @param {string} [options.from] start at this step
  * @param {boolean} [options.force] redo steps whose outputs already exist
  * @param {boolean} [options.pauseForSources] stop after step 04 until SOURCES-APPROVED exists
+ * @param {string} [options.memoryDir] company memory folder (default runs/_memory/<company-slug>)
  * @param {number} [options.graderRounds] rewrite rounds in step 12 (overrides the intake; default 2)
  * @param {(line: string) => void} [options.say]
  */
-export async function runPipeline({ runDir, intake, engines, only, from, force = false, pauseForSources = false, graderRounds, say = console.log }) {
+export async function runPipeline({ runDir, intake, engines, only, from, force = false, pauseForSources = false, graderRounds, memoryDir, say = console.log }) {
   mkdirSync(runDir, { recursive: true });
   const steps = loadSteps();
   const intakePath = join(runDir, INTAKE_FILE);
   if (intake) {
-    const full = { ...intake, run_slug: intake.run_slug || basename(runDir), created: new Date().toISOString(), prompt_versions: stepVersions(steps) };
+    const full = { ...intake, memory_dir: memoryDir ?? intake.memory_dir ?? defaultMemoryDir(runDir, slugify(intake.company)), run_slug: intake.run_slug || basename(runDir), created: new Date().toISOString(), prompt_versions: stepVersions(steps) };
     if (!existsSync(intakePath) || force) writeFileSync(intakePath, JSON.stringify(full, null, 2) + '\n');
   }
   if (!existsSync(intakePath)) throw new Error(`No ${INTAKE_FILE} in ${runDir}. Start a run with --company, --website and --source.`);
@@ -65,6 +67,7 @@ export async function runPipeline({ runDir, intake, engines, only, from, force =
     if (id === '01') ctx.stagePlan();
     ctx.log({ step: id, name: step.name, version: step.version, engine: step.engine, seconds: Math.round((Date.now() - started) / 1000), outputs: written });
     say(`  ✓ wrote ${written.join(', ')}`);
+    if (id === '12') ctx.remember();
 
     if (id === '04' && pauseForSources && !existsSync(join(runDir, APPROVAL_FILE))) {
       writeSourcesForApproval(ctx);
@@ -144,6 +147,25 @@ class RunContext {
     return this.stagePlan().path === 'idea';
   }
 
+  /** Saves what this run learned to the company memory: open questions and the grade. */
+  remember() {
+    const dir = this.intake.memory_dir;
+    if (!dir) return;
+    const deck = this.readJson('12-slides-graded.json');
+    const card = this.readJson('12-scorecard.json');
+    const best = card.rounds.reduce((m, r) => Math.max(m, r.average), 0);
+    const questions = [...(deck.questions_for_founder ?? []), ...(card.final.questions_for_founder ?? [])];
+    const { open } = rememberRun(dir, {
+      company: this.intake.company,
+      run: this.intake.run_slug,
+      date: new Date().toISOString().slice(0, 10),
+      stage: card.stage?.stage ?? null,
+      grade: Number(best.toFixed(2)),
+      questions,
+    });
+    this.say(`  memory: ${open} open questions for the founder in ${join(dir, 'questions-for-founder.md')}`);
+  }
+
   skillsFor(step) {
     this.catalog ??= loadSkillCatalog();
     return skillsForStep(step, this.skillPlan(), this.catalog);
@@ -218,7 +240,9 @@ function writeSourcesForApproval(ctx) {
 
 const STEP_RUNNERS = {
   async '01'(ctx, step) {
-    return [ctx.write(step.writes, await ctx.claude(step))];
+    const memory = memoryForStep01(ctx.intake.memory_dir);
+    if (memory) ctx.say('    reading the company memory from earlier runs');
+    return [ctx.write(step.writes, await ctx.claude(step, memory ?? undefined))];
   },
 
   async '02'(ctx, step) {

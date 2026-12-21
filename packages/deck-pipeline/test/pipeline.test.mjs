@@ -39,7 +39,7 @@ test('a full mock run writes every step output', async () => {
   assert.equal(log.length, 13);
   const intakeSaved = JSON.parse(readFileSync(join(runDir, '00-intake.json'), 'utf8'));
   assert.equal(intakeSaved.prompt_versions['05'], 'size-market@v3');
-  assert.equal(intakeSaved.prompt_versions['01'], 'understand-source@v2');
+  assert.equal(intakeSaved.prompt_versions['01'], 'understand-source@v3');
 });
 
 test('research questions never carry the company name to the web', async () => {
@@ -113,5 +113,6 @@ test('export hands a finished run to a client-site in /remake-deck shape', async
   const narrative = readFileSync(join(site, 'context-v/narratives/Source-Deck-Extraction--run.md'), 'utf8');
   assert.match(narrative, /## Provenance & flags/);
   assert.match(narrative, /Audited: PASS \(2026-12-21\)/);
-  assert.equal(written.length, 5);
+  assert.equal(written.length, 6);
+  assert.ok(written.some((p) => p.endsWith('Founder-Questions--run.md')));
 });

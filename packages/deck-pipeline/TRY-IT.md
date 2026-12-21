@@ -72,6 +72,13 @@ A full run makes roughly 10 Claude calls and 10 to 15 Perplexity calls.
 
 `09-claim-review.json` and `10-public-verification.json` show what the fact check caught.
 
+### Answer the founder questions, then run again
+
+Every run leaves its open questions in `runs/_memory/<company>/questions-for-founder.md`.
+Fill in the `Answer:` lines with the founder (and add anything every run should know to
+`corrections.md` in the same folder), then start a new run for the same company. Step 01
+reads the answers as founder facts, so traction gaps close instead of coming back.
+
 ## 4. Design it
 
 ```bash

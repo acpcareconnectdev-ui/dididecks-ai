@@ -99,7 +99,13 @@ skips extraction and goes straight to design, so the shell can play it.
    the problem, the buyers, the market, competitors and comparable companies, never the
    company; company facts come only from the founder; and missing traction becomes
    questions for the founder. See [`prompts/shared/idea-stage.md`](prompts/shared/idea-stage.md).
-8. **Skills fit the company.** Every company gets the core skills; a SaaS, marketplace,
+8. **Each company has a memory.** After a run, its open questions go to
+   `runs/_memory/<company>/questions-for-founder.md` with a blank `Answer:` line each,
+   next to `corrections.md` and a log of runs (`--memory` puts the folder elsewhere, for
+   example in the client's private client-site). The next run's step 01 reads the answers
+   as founder facts and the corrections as overrides, so the second deck starts where
+   the first one stopped. It holds private founder data, so it never goes in this repo.
+9. **Skills fit the company.** Every company gets the core skills; a SaaS, marketplace,
    fintech, hardware or biotech company also gets its sector skill. See
    [`skills/README.md`](skills/README.md).
 

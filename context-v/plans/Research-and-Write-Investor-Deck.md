@@ -74,6 +74,14 @@ finding the IDs the step names and keep the URL, title and date of each source i
 If `PERPLEXITY_API_KEY` is set and Node is available, you may instead run that one step
 with the program (`node packages/deck-pipeline/src/cli.mjs run ... --only 03`).
 
+## Company memory
+
+Before step 01, read the company memory folder (`runs/_memory/<company-slug>/`, or
+`MEMORY_DIR`): answered questions in `questions-for-founder.md` and the lines in
+`corrections.md`. Give them to step 01 inside `<company-memory>`. After step 12, add the
+deck's and the grader's founder questions to `questions-for-founder.md` (skip ones already
+there, keep existing answers) and append the run to `runs.json`.
+
 ## The grader loop
 
 Step 12 copies `11-slides.json` to `12-slides-graded.json` and grades every slide (JSON).
