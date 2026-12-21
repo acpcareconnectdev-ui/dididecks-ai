@@ -110,7 +110,9 @@ Then run `/remake-deck "{{COMPANY}}" {{CLIENT_SITE}} runs/{{RUN_SLUG}}/11-slides
 The remake plan sees the audited content, skips extract and audit, and goes straight to
 design. Give each designer the `visual` skills from `packages/deck-pipeline/skills/`
 (`whole-deck-design`, `visual-storytelling`, `presentation-layout`, `theme-contrast`,
-`image-layout`) alongside its design seed. Check the client-site is private before exporting (see the privacy note in
+`image-layout`, `data-charts`) alongside its design seed. After each variant's HTML is
+written, run `python3 packages/deck-pipeline/charts/draw_charts.py <variant.html>` so
+every `<figure data-chart-kind>` table becomes a chart drawn from its own numbers. Check the client-site is private before exporting (see the privacy note in
 `Extract-Source-Deck.md`).
 
 ## Report

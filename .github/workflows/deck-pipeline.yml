@@ -32,6 +32,10 @@ jobs:
         working-directory: packages/deck-pipeline
         run: node --test "test/*.test.mjs"
 
+      - name: Test the chart drawer
+        working-directory: packages/deck-pipeline/charts
+        run: python3 -m unittest -v test_draw_charts
+
       - name: Run the whole pipeline offline
         run: |
           printf '# Mock Co\nFounded 2022. 40 paying clinics.\n' > /tmp/notes.md

@@ -64,10 +64,11 @@ skips extraction and goes straight to design, so the shell can play it.
 
 ```
 prompts/          one file per step, 01-12, plus shared/ rules every step includes
-skills/           24 portable SKILL.md files: Deck V4's 19 skills, market sizing, the evidence
+skills/           25 portable SKILL.md files: Deck V4's 19 skills, market sizing, the evidence
                   rubric, and V4's enrichment, design and review prompts (see skills/README.md)
 methods/          the research behind the methods (how VCs judge a market size)
 captured/         inbox for prompts typed into a chat that should become steps
+charts/           draw_charts.py: turns grounded tables in a designed deck into SVG charts (Deck V4's data_charts.py)
 src/              the runner (cli.mjs, run.mjs) and the Claude, Perplexity and mock engines
 test/             tests, offline
 ```

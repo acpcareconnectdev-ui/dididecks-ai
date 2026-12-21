@@ -21,3 +21,4 @@ context-v/extra/
 # deck-pipeline run folders (founder material and research; never commit)
 /runs/
 packages/deck-pipeline/runs/
+__pycache__/
