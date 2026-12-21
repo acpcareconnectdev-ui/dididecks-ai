@@ -39,7 +39,7 @@ Everything below now runs here without V4's servers, database or code.
 | MemoPop `perplexity_section_researcher` | Research with a citation on every claim | Step `03-research-market` (Perplexity `sonar-pro`) |
 | MemoPop competitive researcher and evaluator | Competitors, with name disambiguation | Step `04-research-competitors` |
 | MemoPop `fact_verifier` and `fact_corrector` | Re-check claims on the live web, then fix them | Steps `10-verify-public-claims`, `11-apply-corrections` |
-| MemoPop halt before the writer | A person approves sources | `--pause-for-sources` |
+| MemoPop halt before the writer | A person approves sources, and now facts and story too | `--checkpoints` (`--pause-for-sources`) |
 | DidiDecks VC Evidence Rubric and evaluator spec | Advisory scoring, then the grader loop | Steps `12-score-deck` and `12b-revise-weak-slides` |
 | Chat prompts (Michael's and Andrea's) | Lived only in chat history | Captured by a hook, promoted with `/promote-prompts` (see `captured/README.md`) |
 
@@ -105,7 +105,13 @@ skips extraction and goes straight to design, so the shell can play it.
    example in the client's private client-site). The next run's step 01 reads the answers
    as founder facts and the corrections as overrides, so the second deck starts where
    the first one stopped. It holds private founder data, so it never goes in this repo.
-9. **Skills fit the company.** Every company gets the core skills; a SaaS, marketplace,
+9. **The founder decides at three moments, and nowhere else.** `--checkpoints facts,sources,story`
+   (or `all`) stops after the facts and stage, after the research, and after the story
+   outline and ask. Each stop writes a one-page `<NAME>-TO-APPROVE.md`; the founder can
+   edit the output, write direction in `<NAME>-NOTES.md` (later steps follow it where the
+   evidence allows), and approve with `<NAME>-APPROVED`. Copy, checks and grading run on
+   their own.
+10. **Skills fit the company.** Every company gets the core skills; a SaaS, marketplace,
    fintech, hardware or biotech company also gets its sector skill. See
    [`skills/README.md`](skills/README.md).
 
@@ -165,8 +171,9 @@ pnpm research-deck --company "Mock Co" --website https://mock.example \
   and run the same command again. To redo a step after editing its prompt or its input,
   use `--from 05` (and `--force` to redo finished ones).
 - **A person can step in anywhere.** Edit any output file and re-run from the next step.
-  `--pause-for-sources` stops after step 04 so someone can strike weak sources first,
-  the same halt MemoPop has before its writer.
+  `--checkpoints facts,sources,story` stops at the founder's three decisions (the
+  `sources` stop is the same halt MemoPop has before its writer; `--pause-for-sources`
+  still works).
 - **Try it for free.** `--mock` swaps Claude and Perplexity for offline stand-ins, so you
   can see every file the pipeline writes without keys or cost.
 - **Engines.** Claude runs on `claude-opus-5-5` at high effort with server-side refusal
@@ -197,6 +204,7 @@ Keys come from the environment it starts in. Runs go to `runs/` (or `DECK_PIPELI
 | `read_deck_run_file` | Reads one output, e.g. `12-deck-content-graded.md` or `12-scorecard.md` |
 | `list_founder_questions` | Open and answered questions in the company memory |
 | `answer_founder_questions` | Saves the founder's answers for the next run |
+| `approve_checkpoint` | Continues a run paused at a founder checkpoint, with optional notes |
 
 ## Adding to the memory
 

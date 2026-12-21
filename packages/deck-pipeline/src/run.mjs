@@ -10,6 +10,7 @@ import { loadSkillCatalog, resolveSkillPlan, skillsForStep } from './skills.mjs'
 import { applyMarketInputs } from './market.mjs';
 import { applyRevision, averageScore, DEFAULT_ROUNDS, knownEvidenceIds, renderScorecard, weakSlides } from './grader.mjs';
 import { renderFindings, runLookups, toolMenu, fetchJson as defaultFetchJson } from './tools/index.mjs';
+import { checkpointAfter, founderDirection, parseCheckpoints, writeCheckpointPage } from './checkpoints.mjs';
 import { defaultMemoryDir, memoryForStep01, rememberRun } from './memory.mjs';
 import { decideStage, IDEA_COMPETITOR_BRIEF, IDEA_RESEARCH_BRIEF } from './stage.mjs';
 
@@ -17,7 +18,6 @@ export const STEP_ORDER = ['01', '02', '03', '04', '04b', '05', '06', '07', '08'
 /** Steps that run inside another step's loop rather than in order (12b inside 12). */
 export const LOOP_STEPS = ['12b'];
 const INTAKE_FILE = '00-intake.json';
-const APPROVAL_FILE = 'SOURCES-APPROVED';
 
 export function slugify(text) {
   return String(text).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -31,12 +31,13 @@ export function slugify(text) {
  * @param {string[]} [options.only] run only these steps
  * @param {string} [options.from] start at this step
  * @param {boolean} [options.force] redo steps whose outputs already exist
- * @param {boolean} [options.pauseForSources] stop after step 04 until SOURCES-APPROVED exists
+ * @param {boolean} [options.pauseForSources] same as checkpoints: ['sources']
+ * @param {string|string[]} [options.checkpoints] founder checkpoints to stop at: facts, sources, story (or all)
  * @param {string} [options.memoryDir] company memory folder (default runs/_memory/<company-slug>)
  * @param {number} [options.graderRounds] rewrite rounds in step 12 (overrides the intake; default 2)
  * @param {(line: string) => void} [options.say]
  */
-export async function runPipeline({ runDir, intake, engines, only, from, force = false, pauseForSources = false, graderRounds, memoryDir, say = console.log }) {
+export async function runPipeline({ runDir, intake, engines, only, from, force = false, pauseForSources = false, checkpoints, graderRounds, memoryDir, say = console.log }) {
   mkdirSync(runDir, { recursive: true });
   const steps = loadSteps();
   const intakePath = join(runDir, INTAKE_FILE);
@@ -48,6 +49,11 @@ export async function runPipeline({ runDir, intake, engines, only, from, force =
   const savedIntake = JSON.parse(readFileSync(intakePath, 'utf8'));
   if (graderRounds !== undefined) savedIntake.grader_rounds = graderRounds;
   const ctx = new RunContext({ runDir, intake: savedIntake, steps, engines, say });
+  if (checkpoints !== undefined || pauseForSources) {
+    savedIntake.checkpoints = parseCheckpoints([].concat(checkpoints ?? []).join(','), { pauseForSources });
+    writeFileSync(intakePath, JSON.stringify(savedIntake, null, 2) + '\n');
+  }
+  const enabled = savedIntake.checkpoints ?? [];
 
   let order = STEP_ORDER;
   if (from) order = order.slice(Math.max(0, order.indexOf(from)));
@@ -56,10 +62,21 @@ export async function runPipeline({ runDir, intake, engines, only, from, force =
   for (const id of order) {
     const step = steps[id];
     const outputs = [].concat(step.writes);
-    if (!force && outputs.every((f) => existsSync(join(runDir, f)))) {
-      say(`  ${id} ${step.title}: already done, skipping`);
-      continue;
+    const done = !force && outputs.every((f) => existsSync(join(runDir, f)));
+    if (done) say(`  ${id} ${step.title}: already done, skipping`);
+    else await runStep(id);
+
+    const checkpoint = checkpointAfter(id, enabled, runDir);
+    if (checkpoint) {
+      const page = writeCheckpointPage(ctx, checkpoint);
+      say(`\nPaused at the ${checkpoint} checkpoint. Read ${join(runDir, page)}, then create ${checkpoint.toUpperCase()}-APPROVED in the run folder and run the same command again.`);
+      return { paused: true, checkpoint, runDir };
     }
+  }
+  return { paused: false, runDir };
+
+  async function runStep(id) {
+    const step = steps[id];
     if (id === '01') rmSync(join(runDir, '00-stage.json'), { force: true }); // redo the stage with the new facts
     say(`▶ ${id} ${step.title} (${step.engine})`);
     const started = Date.now();
@@ -68,14 +85,7 @@ export async function runPipeline({ runDir, intake, engines, only, from, force =
     ctx.log({ step: id, name: step.name, version: step.version, engine: step.engine, seconds: Math.round((Date.now() - started) / 1000), outputs: written });
     say(`  ✓ wrote ${written.join(', ')}`);
     if (id === '12') ctx.remember();
-
-    if (id === '04' && pauseForSources && !existsSync(join(runDir, APPROVAL_FILE))) {
-      writeSourcesForApproval(ctx);
-      say(`\nPaused for source approval. Open ${join(runDir, 'SOURCES-TO-APPROVE.md')}, delete weak sources from 03-sources.json / 04-sources.json if needed, then create an empty file named ${APPROVAL_FILE} in the run folder and run the same command again.`);
-      return { paused: true, runDir };
-    }
   }
-  return { paused: false, runDir };
 }
 
 class RunContext {
@@ -189,6 +199,8 @@ class RunContext {
     const content = this.readsAsBlocks(step);
     if (extraText) content.push({ type: 'text', text: extraText });
     content.push({ type: 'text', text: `Do step ${step.step} (${step.title}) now. Return only the output it asks for.` });
+    const direction = founderDirection(this.runDir, step.step);
+    if (direction) content.splice(content.length - 1, 0, { type: 'text', text: direction });
     const extraShared = step.step !== '01' && this.isIdeaPath() ? ['idea-stage'] : [];
     const system = claudeSystem(step, { ...this.vars, STAGE: this.stagePlan().stage, TOOL_MENU: toolMenu() }, this.skillsFor(step), extraShared);
     const { text } = await this.engines.claude.complete({ system, content });
@@ -225,17 +237,6 @@ export function scrubQuestion(question, company) {
   if (!company) return question;
   const escaped = company.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return question.replace(new RegExp(escaped, 'gi'), 'the company');
-}
-
-function writeSourcesForApproval(ctx) {
-  const lines = ['# Sources to approve', '', 'Delete any weak source from 03-sources.json or 04-sources.json before approving.', ''];
-  for (const file of ['03-sources.json', '04-sources.json']) {
-    if (!existsSync(ctx.path(file))) continue;
-    lines.push(`## ${file}`, '');
-    for (const s of ctx.readJson(file)) lines.push(`- ${s.id} ${s.title ?? '(no title)'} ${s.date ?? ''} ${s.url}`);
-    lines.push('');
-  }
-  ctx.write('SOURCES-TO-APPROVE.md', lines.join('\n'));
 }
 
 const STEP_RUNNERS = {

@@ -8,6 +8,7 @@ import { basename, join, resolve } from 'node:path';
 import { slugify, STEP_ORDER } from '../run.mjs';
 import { loadSteps } from '../prompts.mjs';
 import { defaultMemoryDir, parseQuestions } from '../memory.mjs';
+import { approvedFile, CHECKPOINTS, notesFile, pageFile } from '../checkpoints.mjs';
 
 const CLI = new URL('../cli.mjs', import.meta.url).pathname;
 const PID_FILE = '.pipeline.pid';
@@ -28,8 +29,18 @@ export const TOOL_DEFINITIONS = [
         notes: { type: 'string' },
         run: { type: 'string', description: 'Run folder name under the runs folder (default <company>-investor)' },
         mock: { type: 'boolean', description: 'Use offline stand-ins (no keys, no cost) to try the flow' },
+        checkpoints: { type: 'array', items: { type: 'string', enum: ['facts', 'sources', 'story'] }, description: 'Stop for the founder at these moments: facts (after the company facts and stage), sources (after research), story (after the outline and ask)' },
       },
       required: ['company', 'sources'],
+    },
+  },
+  {
+    name: 'approve_checkpoint',
+    description: "Continue a run paused at a founder checkpoint. Optional notes are the founder's direction; every later step reads them. Read the checkpoint page first with read_deck_run_file (e.g. STORY-TO-APPROVE.md).",
+    inputSchema: {
+      type: 'object',
+      properties: { run: { type: 'string' }, checkpoint: { type: 'string', enum: ['facts', 'sources', 'story'] }, notes: { type: 'string' }, mock: { type: 'boolean' } },
+      required: ['run', 'checkpoint'],
     },
   },
   {
@@ -70,7 +81,7 @@ export function createAgentTools({ runsDir = resolve('runs'), spawnRun = default
   const memoryOf = (company) => defaultMemoryDir(join(runsDir, 'x'), slugify(company));
 
   return {
-    start_deck_run({ company, sources, website, stage, audience, notes, run, mock }) {
+    start_deck_run({ company, sources, website, stage, audience, notes, run, mock, checkpoints }) {
       if (!company) throw new Error('company is required');
       const files = [].concat(sources ?? []).map((p) => resolve(p));
       if (files.length === 0) throw new Error('at least one source file is required');
@@ -86,6 +97,7 @@ export function createAgentTools({ runsDir = resolve('runs'), spawnRun = default
       if (audience) args.push('--audience', audience);
       if (notes) args.push('--notes', notes);
       if (mock) args.push('--mock');
+      if (checkpoints?.length) args.push('--checkpoints', [].concat(checkpoints).join(','));
       const pid = spawnRun(args, join(runDir, LOG_FILE));
       writeFileSync(join(runDir, PID_FILE), String(pid));
       return { run: basename(runDir), folder: runDir, started: true, next: 'Call deck_run_status in a minute or two.' };
@@ -102,12 +114,12 @@ export function createAgentTools({ runsDir = resolve('runs'), spawnRun = default
       const error = output.match(/✗ (.+)/)?.[1] ?? null;
       const card = readJson(join(runDir, '12-scorecard.json'));
       const next = STEP_ORDER.find((s) => !done.includes(s));
-      const paused = existsSync(join(runDir, 'SOURCES-TO-APPROVE.md')) && !existsSync(join(runDir, 'SOURCES-APPROVED'));
+      const paused = Object.keys(CHECKPOINTS).find((n) => existsSync(join(runDir, pageFile(n))) && !existsSync(join(runDir, approvedFile(n))));
       let state = 'stopped';
       if (running) state = 'running';
       else if (error) state = 'failed';
       else if (!next) state = 'finished';
-      else if (paused) state = 'paused for source approval';
+      else if (paused) state = `paused at the ${paused} checkpoint: read ${pageFile(paused)}, then approve_checkpoint`;
       return {
         run: basename(runDir),
         state,
@@ -116,17 +128,31 @@ export function createAgentTools({ runsDir = resolve('runs'), spawnRun = default
         stage: readJson(join(runDir, '00-stage.json')),
         grade: card ? { rounds: card.rounds.map((r) => ({ round: r.round, average: r.average, weak: r.weak })), overall: card.final.overall } : null,
         error,
-        files: readdirSync(runDir).filter((f) => /^\d\d/.test(f)).sort(),
+        files: readdirSync(runDir).filter((f) => /^(\d\d|[A-Z]+-TO-APPROVE)/.test(f)).sort(),
       };
     },
 
     read_deck_run_file({ run, file }) {
       const runDir = runDirOf(run);
       const name = basename(String(file ?? ''));
-      if (!/^\d\d[a-z]?-[\w.-]+\.(md|json)$/.test(name)) throw new Error(`"${file}" is not a run output file`);
+      if (!/^(\d\d[a-z]?-[\w.-]+\.(md|json)|[A-Z]+-TO-APPROVE\.md)$/.test(name)) throw new Error(`"${file}" is not a run output file`);
       const path = join(runDir, name);
       if (!existsSync(path)) throw new Error(`${name} does not exist yet in ${basename(runDir)}`);
       return readFileSync(path, 'utf8');
+    },
+
+    approve_checkpoint({ run, checkpoint, notes, mock }) {
+      const runDir = runDirOf(run);
+      if (!CHECKPOINTS[checkpoint]) throw new Error(`unknown checkpoint ${checkpoint}`);
+      if (!existsSync(join(runDir, pageFile(checkpoint)))) throw new Error(`${basename(runDir)} has not stopped at the ${checkpoint} checkpoint`);
+      if (isRunning(runDir)) throw new Error(`${basename(runDir)} is still running`);
+      if (notes?.trim()) writeFileSync(join(runDir, notesFile(checkpoint)), notes.trim() + '\n');
+      writeFileSync(join(runDir, approvedFile(checkpoint)), '');
+      const args = [CLI, 'run', '--run', runDir];
+      if (mock) args.push('--mock');
+      const pid = spawnRun(args, join(runDir, LOG_FILE));
+      writeFileSync(join(runDir, PID_FILE), String(pid));
+      return { run: basename(runDir), approved: checkpoint, resumed: true };
     },
 
     list_founder_questions({ company }) {
