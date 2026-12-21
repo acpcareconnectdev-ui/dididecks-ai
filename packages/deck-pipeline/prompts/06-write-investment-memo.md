@@ -7,6 +7,7 @@ format: markdown
 reads: [01-company-facts.md, 03-research.md, 04-competitors.md, 05-market-size.md]
 writes: 06-investment-memo.md
 shared: [evidence-rules, vc-quality-bar, output-rules]
+phase: analysis
 skills: [vc-evidence-rubric]
 version: 1
 origin: "Deck V4 analysis stage (_ANALYSIS_SYSTEM) + MemoPop writer"

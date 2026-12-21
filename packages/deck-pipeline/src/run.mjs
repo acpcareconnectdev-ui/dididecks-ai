@@ -6,6 +6,7 @@ import { claudeSystem, loadSteps, perplexitySystem, section, stepVersions } from
 import { parseJsonLoose } from './json.mjs';
 import { SourceRegistry } from './sources.mjs';
 import { renderSlidesMarkdown } from './render.mjs';
+import { loadSkillCatalog, resolveSkillPlan, skillsForStep } from './skills.mjs';
 
 export const STEP_ORDER = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
 const INTAKE_FILE = '00-intake.json';
@@ -95,6 +96,29 @@ class RunContext {
   }
 
   /** The step's `reads` files as labelled text blocks for Claude. Missing optional files are skipped. */
+  /**
+   * The skills chosen for this company. Before step 01 it is guessed from the intake;
+   * once the company facts exist it is decided from them and saved to 00-skill-plan.json.
+   */
+  skillPlan() {
+    const planPath = this.path('00-skill-plan.json');
+    if (existsSync(planPath)) return JSON.parse(readFileSync(planPath, 'utf8'));
+    this.catalog ??= loadSkillCatalog();
+    const factsPath = this.path('01-company-facts.md');
+    if (existsSync(factsPath)) {
+      const plan = { ...resolveSkillPlan(readFileSync(factsPath, 'utf8')), based_on: '01-company-facts.md' };
+      writeFileSync(planPath, JSON.stringify(plan, null, 2) + '\n');
+      this.say(`  skills: ${plan.sector} company → ${plan.selected.join(', ')}`);
+      return plan;
+    }
+    return resolveSkillPlan(`${this.intake.notes ?? ''}`);
+  }
+
+  skillsFor(step) {
+    this.catalog ??= loadSkillCatalog();
+    return skillsForStep(step, this.skillPlan(), this.catalog);
+  }
+
   readsAsBlocks(step) {
     const blocks = [];
     for (const name of [].concat(step.reads)) {
@@ -113,7 +137,7 @@ class RunContext {
     const content = this.readsAsBlocks(step);
     if (extraText) content.push({ type: 'text', text: extraText });
     content.push({ type: 'text', text: `Do step ${step.step} (${step.title}) now. Return only the output it asks for.` });
-    const { text } = await this.engines.claude.complete({ system: claudeSystem(step, this.vars), content });
+    const { text } = await this.engines.claude.complete({ system: claudeSystem(step, this.vars, this.skillsFor(step)), content });
     return text;
   }
 
@@ -166,7 +190,8 @@ const STEP_RUNNERS = {
   },
 
   async '02'(ctx, step) {
-    const plan = await ctx.claudeJson(step);
+    const { sector, research_priority: priority } = ctx.skillPlan();
+    const plan = await ctx.claudeJson(step, `Research priorities for a ${sector} company, most important first: ${priority.join(', ')}. Use them to choose and order the questions where the facts make them relevant.`);
     if (!Array.isArray(plan.questions) || plan.questions.length === 0) throw new Error('Step 02 returned no research questions.');
     plan.questions = plan.questions.map((q) => ({ ...q, question: scrubQuestion(q.question, ctx.intake.company) }));
     return [ctx.write(step.writes, plan)];

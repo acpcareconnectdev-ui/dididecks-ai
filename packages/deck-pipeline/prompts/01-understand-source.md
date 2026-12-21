@@ -7,6 +7,7 @@ format: markdown
 reads: [intake, source-files]
 writes: 01-company-facts.md
 shared: [evidence-rules, output-rules]
+phase: understanding
 skills: []
 version: 1
 origin: "Deck V4 research_planning stage (first half) + MemoPop deck_analyst"
