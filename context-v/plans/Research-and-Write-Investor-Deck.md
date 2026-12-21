@@ -1,0 +1,111 @@
+---
+title: "Plan: Research a company and write a VC-grade investor deck"
+lede: "The orchestrator plan for the twelve-step investor pipeline. From a founder's own material, research the market and competitors on the public web, size the market credibly, write the story and the slide copy, check every claim twice, and hand the result to /remake-deck's designers."
+publish: false
+date_created: 2026-12-21
+date_modified: 2026-12-21
+date_authored_initial_draft: 2026-12-21
+date_authored_current_draft: 2026-12-21
+authors:
+  - Andrea
+augmented_with:
+  - Claude Code on Claude Opus 5.5
+at_semantic_version: 0.0.0.1
+status: Draft
+tags:
+  - Plan
+  - Subagent-Orchestration
+  - Investor-Research
+  - VC-Evidence
+calls:
+  - "packages/deck-pipeline/prompts/01-understand-source.md ... 12-score-deck.md"
+hands_off_to: "[[Remake-Source-Deck-into-Design-Variants]] (from its design step)"
+prior_art: "Deck V4 Instant Deck stages (acpcareconnectdev-ui/deck-v-4-); MemoPop investment-memo-orchestrator src/workflow.py"
+type: Plans
+---
+
+# Plan: Research a company and write a VC-grade investor deck
+
+> The method, in plain words: [`packages/deck-pipeline/README.md`](../../packages/deck-pipeline/README.md)
+> The prompts this plan runs: [`packages/deck-pipeline/prompts/`](../../packages/deck-pipeline/prompts/)
+> Skills to load: `deck-iteration-workflow` (for the design hand-off)
+
+## Why this plan exists
+
+`/remake-deck` redesigns a deck from its content, but nothing upstream of it researches
+the company, sizes the market, writes the investor story or checks the facts. That work
+was done by someone prompting Claude in a chat, so it was never kept. This plan keeps it:
+every step is a prompt file in `packages/deck-pipeline/prompts/`, and the same files are
+run by the program in that package, so a chat session and the product do the same thing.
+
+## Variables
+
+| Variable | Required | Default | Meaning |
+|---|---|---|---|
+| `COMPANY` | yes | | Company display name |
+| `WEBSITE` | yes | | The company's website, used to tell it apart from similarly named companies |
+| `SOURCE` | yes | | The founder's material: a deck PDF, a DidiDecks extraction (`Source-Deck-Extraction--<slug>.md` + `slides.json`), or notes. Several paths are fine. |
+| `RUN_SLUG` | no | `<company-slug>-investor` | Name of the run folder |
+| `RUN_DIR` | no | `runs/<RUN_SLUG>/` (gitignored) | Where every step writes its output |
+| `CLIENT_SITE` | no | | If set, step 13 copies the result into this client-site for `/remake-deck` |
+| `AUDIENCE` | no | `seed-vc` | Who the deck is for (angel, seed-vc, series-a-vc, ic) |
+| `PAUSE_FOR_SOURCES` | no | `false` | Stop after step 04 so a person can strike weak sources |
+
+## Your role
+
+You are the **orchestrator**. You don't write the deck yourself. For each step:
+
+1. Open the step's prompt file. Read its header: which files it reads and writes, which
+   `shared/` rules and `skills/` to include.
+2. Hand the step to a subagent with exactly: the prompt body, the shared rules and skills
+   named in the header, and the input files named in `reads`. Nothing else. No chat history.
+3. Check the output exists at the path in `writes`, has the headings or JSON shape the
+   prompt asks for, and cites IDs. If not, send it back once with the specific problem.
+   On a second failure, stop and report.
+
+The Perplexity steps (03, 04, 10): in Claude Code, run them with your web search tool,
+using the prompt's "System prompt sent to Perplexity" section as the brief. Give every
+finding the IDs the step names and keep the URL, title and date of each source in
+`03-sources.json` (`[{"id":"R1","url":"...","title":"...","date":"...","question":"Q1"}]`).
+If `PERPLEXITY_API_KEY` is set and Node is available, you may instead run that one step
+with the program (`node packages/deck-pipeline/src/cli.mjs run ... --only 03`).
+
+## Steps
+
+| # | Prompt | Gate |
+|---|---|---|
+| 00 | Write `00-intake.json` from the variables | |
+| 01 | `01-understand-source.md` | Facts have IDs and quotes |
+| 02 | `02-plan-research.md` | Questions contain no company name, customer names or private numbers |
+| 03 | `03-research-market.md` (once per question) | Every finding has a URL |
+| 04 | `04-research-competitors.md` | The company itself isn't listed |
+| | Pause if `PAUSE_FOR_SOURCES` | A person deletes weak sources from `03-sources.json` |
+| 05 | `05-size-market.md` | No figure without IDs; no SOM, no forecast |
+| 06 | `06-write-investment-memo.md` | Every section cites IDs or says "Not evidenced" |
+| 07 | `07-outline-story.md` | No standard slide invented without evidence |
+| 08 | `08-write-slide-copy.md` | Placeholders, not numbers, where evidence is missing |
+| 09 | `09-review-claims.md` | |
+| 10 | `10-verify-public-claims.md` | |
+| 11 | `11-apply-corrections.md` | `11-slides.json` parses |
+| 12 | `12-score-deck.md` | Advisory, never blocks |
+| 13 | Hand-off (if `CLIENT_SITE`) | see below |
+
+## Step 13: Hand-off to design
+
+Copy the result into the client-site in the same places an extracted source deck lives,
+with `SOURCE_SLUG = RUN_SLUG`:
+
+- `11-slides.json` → `{{CLIENT_SITE}}/src/content/source-decks/{{RUN_SLUG}}/slides.json`
+- `11-deck-content-final.md` → `{{CLIENT_SITE}}/context-v/narratives/Source-Deck-Extraction--{{RUN_SLUG}}.md`
+- `12-scorecard.md` and `06-investment-memo.md` → `{{CLIENT_SITE}}/context-v/narratives/` (internal, for the operator)
+
+Then run `Remake-Source-Deck-into-Design-Variants` from its design step (step 3), with
+`SOURCE_SLUG={{RUN_SLUG}}`. Skip its extract and audit steps: this content is already
+checked. Check the client-site is private before writing (see the privacy note in
+`Extract-Source-Deck.md`).
+
+## Report
+
+When done, report: the run folder, the slide count, how many claims step 09 changed,
+how step 10's verifications came out (confirmed / corrected / unverifiable), the
+scorecard's top three improvements, and the questions for the founder.
