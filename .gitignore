@@ -11,6 +11,7 @@ dist
 .pnpm-store
 .claude/*
 !.claude/commands/
+!.claude/settings.json
 
 output/
 exports/
@@ -22,3 +23,5 @@ context-v/extra/
 /runs/
 packages/deck-pipeline/runs/
 __pycache__/
+# Prompts captured on this machine (raw, may hold client details). Only reviewed ones are committed.
+packages/deck-pipeline/captured/local/

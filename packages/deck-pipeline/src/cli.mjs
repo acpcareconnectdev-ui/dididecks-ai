@@ -8,6 +8,7 @@ import { createClaude } from './engines/claude.mjs';
 import { createPerplexity } from './engines/perplexity.mjs';
 import { createMockClaude, createMockPerplexity } from './engines/mock.mjs';
 import { exportRun } from './export.mjs';
+import { importTranscripts, LOCAL_DIR } from './capture.mjs';
 
 const HELP = `deck-pipeline: research a company and write a VC-grade investor deck
 
@@ -16,6 +17,7 @@ Usage:
   deck-pipeline run --run runs/<slug> [options]          (resume an existing run)
   deck-pipeline export --run runs/<slug> --client-site client-sites/<name> [--slug <source-slug>]
                                                          (hand the result to /remake-deck)
+  deck-pipeline harvest [--match <text>]                 (import past prompts from Claude Code transcripts)
 
 Options:
   --company <name>        Company display name (first run)
@@ -59,12 +61,19 @@ async function main(argv) {
       mock: { type: 'boolean', default: false },
       'client-site': { type: 'string' },
       slug: { type: 'string' },
+      match: { type: 'string', default: 'dididecks' },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
 
   const command = positionals[0];
   if (!values.help && command === 'export') return exportCommand(values);
+  if (!values.help && command === 'harvest') {
+    const { added, sessions, note } = importTranscripts({ match: values.match });
+    console.log(note ?? `Imported ${added} prompts from ${sessions} sessions into ${LOCAL_DIR} (local only, gitignored).`);
+    console.log('Next, in Claude Code: /promote-prompts');
+    return 0;
+  }
   if (values.help || command !== 'run') {
     console.log(HELP);
     return values.help ? 0 : 1;

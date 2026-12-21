@@ -73,6 +73,11 @@ Then, in Claude Code:
 ```
 
 The remake plan sees audited content and goes straight to its design step.
+Then draw the charts from each variant's own numbers:
+
+```bash
+python3 packages/deck-pipeline/charts/draw_charts.py client-sites/eventcut-ai/design-drafts/pitch/v1.html
+```
 
 ## 5. Improve it
 
@@ -81,6 +86,21 @@ The remake plan sees audited content and goes straight to its design step.
 - If you find yourself typing a prompt in chat to fix something, paste it into
   `captured/` with the date. That is how the pipeline learns what you do by hand.
 - `run-log.json` records which prompt versions made a run, so two runs can be compared.
+
+## 6. Your prompts are saved as you work
+
+Once this is merged, Claude Code saves every prompt you type in this repo to
+`packages/deck-pipeline/captured/local/` on your machine (gitignored, never pushed). Set
+`DIDIDECKS_CAPTURE=off` if you don't want that. To pull in your earlier sessions too:
+
+```bash
+node packages/deck-pipeline/src/cli.mjs harvest
+```
+
+Every so often, run `/promote-prompts` in Claude Code. An agent reads the saved prompts,
+keeps the ones that would improve another deck (rules, methods, corrections, design
+judgments), strips client details, and updates the steps and skills for you to review.
+That is how the way you work by hand becomes the product.
 
 ## Not there yet
 
