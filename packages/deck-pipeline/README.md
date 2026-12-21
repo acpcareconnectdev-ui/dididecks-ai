@@ -64,6 +64,8 @@ prompts/          one file per step, 01-12, plus shared/ rules every step includ
 skills/           portable SKILL.md files (market-sizing, vc-evidence-rubric) from Deck V4
 methods/          the research behind the methods (how VCs judge a market size)
 captured/         inbox for prompts typed into a chat that should become steps
+src/              the runner (cli.mjs, run.mjs) and the Claude, Perplexity and mock engines
+test/             tests, offline
 ```
 
 Each prompt file starts with a header that says which step it is, which engine runs it,
@@ -85,7 +87,40 @@ Perplexity.
 
 **As a program** (the product path, no one prompting): the runner in this package calls
 Claude and Perplexity directly, step by step, and saves every output into a run folder.
-See "Runner" below once it is merged.
+See "Runner" below.
+
+## Runner
+
+`src/cli.mjs` runs the twelve steps from the same prompt files, with no one prompting.
+
+```bash
+pnpm install --no-lockfile                 # once, from the repo root
+export ANTHROPIC_API_KEY=...               # or sign in once with: ant auth login
+export PERPLEXITY_API_KEY=...              # for steps 03, 04 and 10
+
+pnpm research-deck --company "Mock Co" --website https://mock.example \
+  --source path/to/deck.pdf --source path/to/founder-notes.md
+```
+
+- Output goes to `runs/<company>-investor/` (gitignored), one file per step, plus
+  `run-log.json` (which step ran, which prompt version, how long it took).
+- **Resumable.** A finished step is skipped next time. If a step fails, fix the problem
+  and run the same command again. To redo a step after editing its prompt or its input,
+  use `--from 05` (and `--force` to redo finished ones).
+- **A person can step in anywhere.** Edit any output file and re-run from the next step.
+  `--pause-for-sources` stops after step 04 so someone can strike weak sources first,
+  the same halt MemoPop has before its writer.
+- **Try it for free.** `--mock` swaps Claude and Perplexity for offline stand-ins, so you
+  can see every file the pipeline writes without keys or cost.
+- **Engines.** Claude runs on `claude-opus-5-5` at high effort with server-side refusal
+  fallbacks; change it with `DECK_PIPELINE_CLAUDE_MODEL` and `DECK_PIPELINE_CLAUDE_EFFORT`.
+  Perplexity runs on the model named in each step's header (`sonar-pro`).
+- **Keys stay in the environment,** never in a file in this repo.
+- **Private details stay private.** The runner removes the company's name from research
+  questions before they go to the web, as a backstop to step 02's own rule.
+
+Tests: `pnpm test:deck-pipeline` (or `node --test "test/*.test.mjs"` in this folder).
+They use the mock engines, so they run in CI with no keys.
 
 ## Adding to the memory
 

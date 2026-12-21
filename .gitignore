@@ -17,3 +17,7 @@ exports/
 context-v/extra/
 # Client site kept local until its GitHub repo + submodule are set up
 /client-sites/jobmachine/
+
+# deck-pipeline run folders (founder material and research; never commit)
+/runs/
+packages/deck-pipeline/runs/

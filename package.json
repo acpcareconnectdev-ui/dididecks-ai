@@ -13,7 +13,9 @@
     "build": "pnpm run build:frontend",
     "check": "pnpm run check:frontend",
     "export": "pnpm --filter @dididecks/deck-export exec deck-export",
-    "export:calmstorm": "node packages/deck-export/src/index.mjs all --site-root client-sites/calmstorm-decks --pattern '/dev/shot/{slot}/{variant}' --slots 01-17 --variants v1,v2,v3 --deck-name calmstorm-teaser"
+    "export:calmstorm": "node packages/deck-export/src/index.mjs all --site-root client-sites/calmstorm-decks --pattern '/dev/shot/{slot}/{variant}' --slots 01-17 --variants v1,v2,v3 --deck-name calmstorm-teaser",
+    "research-deck": "node packages/deck-pipeline/src/cli.mjs run",
+    "test:deck-pipeline": "pnpm --filter @dididecks/deck-pipeline test"
   },
   "packageManager": "pnpm@12.21.0",
   "engines": {

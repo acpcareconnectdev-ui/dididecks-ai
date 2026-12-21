@@ -1,0 +1,258 @@
+// Runs the twelve steps in order. Each step reads files from the run folder and writes
+// files back, so a run can stop and resume, and a person can edit any file in between.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, extname, join } from 'node:path';
+import { claudeSystem, loadSteps, perplexitySystem, section, stepVersions } from './prompts.mjs';
+import { parseJsonLoose } from './json.mjs';
+import { SourceRegistry } from './sources.mjs';
+import { renderSlidesMarkdown } from './render.mjs';
+
+export const STEP_ORDER = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+const INTAKE_FILE = '00-intake.json';
+const APPROVAL_FILE = 'SOURCES-APPROVED';
+
+export function slugify(text) {
+  return String(text).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+/**
+ * @param {object} options
+ * @param {string} options.runDir
+ * @param {object} [options.intake] company, website, sources, audience, notes. Required on a first run.
+ * @param {{claude: object, perplexity: object}} options.engines
+ * @param {string[]} [options.only] run only these steps
+ * @param {string} [options.from] start at this step
+ * @param {boolean} [options.force] redo steps whose outputs already exist
+ * @param {boolean} [options.pauseForSources] stop after step 04 until SOURCES-APPROVED exists
+ * @param {(line: string) => void} [options.say]
+ */
+export async function runPipeline({ runDir, intake, engines, only, from, force = false, pauseForSources = false, say = console.log }) {
+  mkdirSync(runDir, { recursive: true });
+  const steps = loadSteps();
+  const intakePath = join(runDir, INTAKE_FILE);
+  if (intake) {
+    const full = { ...intake, run_slug: intake.run_slug || basename(runDir), created: new Date().toISOString(), prompt_versions: stepVersions(steps) };
+    if (!existsSync(intakePath) || force) writeFileSync(intakePath, JSON.stringify(full, null, 2) + '\n');
+  }
+  if (!existsSync(intakePath)) throw new Error(`No ${INTAKE_FILE} in ${runDir}. Start a run with --company, --website and --source.`);
+  const savedIntake = JSON.parse(readFileSync(intakePath, 'utf8'));
+  const ctx = new RunContext({ runDir, intake: savedIntake, steps, engines, say });
+
+  let order = STEP_ORDER;
+  if (from) order = order.slice(Math.max(0, order.indexOf(from)));
+  if (only?.length) order = order.filter((s) => only.includes(s));
+
+  for (const id of order) {
+    const step = steps[id];
+    const outputs = [].concat(step.writes);
+    if (!force && outputs.every((f) => existsSync(join(runDir, f)))) {
+      say(`  ${id} ${step.title}: already done, skipping`);
+      continue;
+    }
+    say(`▶ ${id} ${step.title} (${step.engine})`);
+    const started = Date.now();
+    const written = await STEP_RUNNERS[id](ctx, step);
+    ctx.log({ step: id, name: step.name, version: step.version, engine: step.engine, seconds: Math.round((Date.now() - started) / 1000), outputs: written });
+    say(`  ✓ wrote ${written.join(', ')}`);
+
+    if (id === '04' && pauseForSources && !existsSync(join(runDir, APPROVAL_FILE))) {
+      writeSourcesForApproval(ctx);
+      say(`\nPaused for source approval. Open ${join(runDir, 'SOURCES-TO-APPROVE.md')}, delete weak sources from 03-sources.json / 04-sources.json if needed, then create an empty file named ${APPROVAL_FILE} in the run folder and run the same command again.`);
+      return { paused: true, runDir };
+    }
+  }
+  return { paused: false, runDir };
+}
+
+class RunContext {
+  constructor({ runDir, intake, steps, engines, say }) {
+    Object.assign(this, { runDir, intake, steps, engines, say });
+    this.vars = { COMPANY: intake.company, WEBSITE: intake.website, RUN_SLUG: intake.run_slug, AUDIENCE: intake.audience };
+  }
+
+  path(name) {
+    return join(this.runDir, name);
+  }
+
+  read(name) {
+    return readFileSync(this.path(name), 'utf8');
+  }
+
+  readJson(name) {
+    return JSON.parse(this.read(name));
+  }
+
+  write(name, content) {
+    writeFileSync(this.path(name), typeof content === 'string' ? content.trimEnd() + '\n' : JSON.stringify(content, null, 2) + '\n');
+    return name;
+  }
+
+  log(entry) {
+    const logPath = this.path('run-log.json');
+    const log = existsSync(logPath) ? JSON.parse(readFileSync(logPath, 'utf8')) : [];
+    log.push({ ...entry, at: new Date().toISOString() });
+    writeFileSync(logPath, JSON.stringify(log, null, 2) + '\n');
+  }
+
+  /** The step's `reads` files as labelled text blocks for Claude. Missing optional files are skipped. */
+  readsAsBlocks(step) {
+    const blocks = [];
+    for (const name of [].concat(step.reads)) {
+      if (name === 'source-files') {
+        blocks.push(...sourceBlocks(this.intake.sources ?? []));
+        continue;
+      }
+      const file = name === 'intake' ? INTAKE_FILE : name;
+      if (!existsSync(this.path(file))) continue;
+      blocks.push({ type: 'text', text: `<file name="${file}">\n${this.read(file)}\n</file>` });
+    }
+    return blocks;
+  }
+
+  async claude(step, extraText) {
+    const content = this.readsAsBlocks(step);
+    if (extraText) content.push({ type: 'text', text: extraText });
+    content.push({ type: 'text', text: `Do step ${step.step} (${step.title}) now. Return only the output it asks for.` });
+    const { text } = await this.engines.claude.complete({ system: claudeSystem(step, this.vars), content });
+    return text;
+  }
+
+  async claudeJson(step, extraText) {
+    const text = await this.claude(step, extraText);
+    try {
+      return parseJsonLoose(text);
+    } catch {
+      this.say('  (output was not valid JSON, asking once more)');
+      return parseJsonLoose(await this.claude(step, `${extraText ?? ''}\nYour previous answer was not valid JSON. Return one JSON object only.`));
+    }
+  }
+}
+
+/** Founder material: PDFs go to Claude as documents; text files are inlined. */
+function sourceBlocks(paths) {
+  return paths.map((p) => {
+    if (extname(p).toLowerCase() === '.pdf') {
+      return {
+        type: 'document',
+        source: { type: 'base64', media_type: 'application/pdf', data: readFileSync(p).toString('base64') },
+        title: basename(p),
+      };
+    }
+    return { type: 'text', text: `<file name="${basename(p)}">\n${readFileSync(p, 'utf8')}\n</file>` };
+  });
+}
+
+/** Research questions go to the public web, so the company's name must not be in them. */
+export function scrubQuestion(question, company) {
+  if (!company) return question;
+  const escaped = company.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return question.replace(new RegExp(escaped, 'gi'), 'the company');
+}
+
+function writeSourcesForApproval(ctx) {
+  const lines = ['# Sources to approve', '', 'Delete any weak source from 03-sources.json or 04-sources.json before approving.', ''];
+  for (const file of ['03-sources.json', '04-sources.json']) {
+    if (!existsSync(ctx.path(file))) continue;
+    lines.push(`## ${file}`, '');
+    for (const s of ctx.readJson(file)) lines.push(`- ${s.id} ${s.title ?? '(no title)'} ${s.date ?? ''} ${s.url}`);
+    lines.push('');
+  }
+  ctx.write('SOURCES-TO-APPROVE.md', lines.join('\n'));
+}
+
+const STEP_RUNNERS = {
+  async '01'(ctx, step) {
+    return [ctx.write(step.writes, await ctx.claude(step))];
+  },
+
+  async '02'(ctx, step) {
+    const plan = await ctx.claudeJson(step);
+    if (!Array.isArray(plan.questions) || plan.questions.length === 0) throw new Error('Step 02 returned no research questions.');
+    plan.questions = plan.questions.map((q) => ({ ...q, question: scrubQuestion(q.question, ctx.intake.company) }));
+    return [ctx.write(step.writes, plan)];
+  },
+
+  async '03'(ctx, step) {
+    const plan = ctx.readJson('02-research-plan.json');
+    const system = perplexitySystem(step, ctx.vars);
+    const registry = new SourceRegistry('R');
+    const out = [`# Public research: ${ctx.intake.company}`, '', 'Each finding cites its source ID. Sources, with URLs and dates, are in 03-sources.json.', ''];
+    for (const q of plan.questions) {
+      ctx.say(`    ${q.id}: ${q.question}`);
+      const user = [`Research question (${q.purpose}): ${q.question}`, plan.geography ? `Geography: ${plan.geography}` : '', plan.company_category ? `Category: ${plan.company_category}` : '']
+        .filter(Boolean)
+        .join('\n');
+      const { text, sources } = await ctx.engines.perplexity.complete({ system, user, model: step.model });
+      out.push(`## ${q.id} (${q.purpose}): ${q.question}`, '', registry.relabel(text, sources, { question: q.id }), '');
+    }
+    return [ctx.write('03-research.md', out.join('\n')), ctx.write('03-sources.json', registry.list)];
+  },
+
+  async '04'(ctx, step) {
+    const facts = ctx.read('01-company-facts.md');
+    const user = [`Company: ${ctx.intake.company}`, `Website: ${ctx.intake.website}`, '', 'What the company is:', section(facts, 'What the company is') || facts.slice(0, 3000)].join('\n');
+    const { text, sources } = await ctx.engines.perplexity.complete({ system: perplexitySystem(step, ctx.vars), user, model: step.model });
+    const registry = new SourceRegistry('C');
+    const body = registry.relabel(text, sources);
+    return [
+      ctx.write('04-competitors.md', `# Competitors and substitutes: ${ctx.intake.company}\n\nSources, with URLs and dates, are in 04-sources.json.\n\n${body}`),
+      ctx.write('04-sources.json', registry.list),
+    ];
+  },
+
+  async '05'(ctx, step) {
+    return [ctx.write(step.writes, await ctx.claude(step))];
+  },
+
+  async '06'(ctx, step) {
+    return [ctx.write(step.writes, await ctx.claude(step))];
+  },
+
+  async '07'(ctx, step) {
+    const outline = await ctx.claudeJson(step);
+    if (!Array.isArray(outline.slides) || outline.slides.length === 0) throw new Error('Step 07 returned no slides.');
+    return [ctx.write(step.writes, outline)];
+  },
+
+  async '08'(ctx, step) {
+    return [ctx.write(step.writes, await ctx.claude(step))];
+  },
+
+  async '09'(ctx, step) {
+    const review = await ctx.claudeJson(step);
+    review.findings ??= [];
+    review.recheck_on_web ??= [];
+    return [ctx.write(step.writes, review)];
+  },
+
+  async '10'(ctx, step) {
+    const { recheck_on_web: claims = [] } = ctx.readJson('09-claim-review.json');
+    if (claims.length === 0) return [ctx.write(step.writes, { verifications: [], note: 'Step 09 listed no claims to re-check.' })];
+    const user = [`Company: ${ctx.intake.company} (${ctx.intake.website})`, '', 'Claims to verify:', ...claims.map((c, i) => `${i + 1}. ${c.claim}`)].join('\n');
+    const { text, sources } = await ctx.engines.perplexity.complete({ system: perplexitySystem(step, ctx.vars), user, model: step.model });
+    let result;
+    try {
+      result = parseJsonLoose(text);
+    } catch {
+      result = { verifications: [], unparsed: text };
+    }
+    result.verifications = (result.verifications ?? []).map((v) => ({ ...v, slot: claims[v.claim_index - 1]?.slot ?? null }));
+    result.sources = sources;
+    return [ctx.write(step.writes, result)];
+  },
+
+  async '11'(ctx, step) {
+    const deck = await ctx.claudeJson(step);
+    if (!Array.isArray(deck.slides) || deck.slides.length === 0) throw new Error('Step 11 returned no slides.');
+    deck.source ??= ctx.intake.run_slug;
+    deck.company ??= ctx.intake.company;
+    deck.slide_count ??= deck.slides.length;
+    deck.captured_count ??= deck.slides.length;
+    deck.missing_slots ??= [];
+    return [ctx.write('11-slides.json', deck), ctx.write('11-deck-content-final.md', renderSlidesMarkdown(deck))];
+  },
+
+  async '12'(ctx, step) {
+    return [ctx.write(step.writes, await ctx.claude(step))];
+  },
+};
